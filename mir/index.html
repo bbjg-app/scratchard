@@ -95,7 +95,7 @@ button:disabled{opacity:.35;cursor:default}
 .hud{max-height:calc(100vh - 24px);overflow-y:auto}body.touch .hud{max-height:calc(100vh - 150px)}.hud:not(.sk) .status,.hud:not(.sk) #skills,.hud:not(.mt) #mats,.hud:not(.mt) #found{display:none}.hud:not(.sk):not(.mt){width:min(270px,calc(100vw - 24px));padding:6px 10px}
 .hud.mt:not(.sk) #mats{font-size:15px;gap:10px 14px}.hud.mt:not(.sk) #mats .i{width:22px;height:22px}
 [data-w]{cursor:pointer}
-#where{position:fixed;z-index:60;padding:8px 12px;background:var(--glass);border:1px solid var(--line);border-radius:14px;display:none;align-items:center;gap:6px;font-size:18px;font-weight:700;backdrop-filter:blur(8px);pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}#where.show{display:flex}#where .i{width:26px;height:26px}#where .eq{opacity:.7}
+#where{position:fixed;z-index:60;padding:8px 12px;background:var(--glass);border:1px solid var(--line);border-radius:14px;display:none;align-items:center;gap:6px;font-size:18px;font-weight:700;backdrop-filter:blur(8px);pointer-events:auto;box-shadow:0 6px 24px rgba(0,0,0,.35)}#where.show{display:flex}#where .dropB{margin-left:8px;min-width:44px;min-height:40px;padding:0 10px;border-radius:12px;display:flex;align-items:center;gap:2px;background:rgba(255,120,90,.25);border:1px solid rgba(255,160,130,.6)}#where .i{width:26px;height:26px}#where .eq{opacity:.7}
 .vein{display:inline-block;width:26px;height:20px;border-radius:5px;background:repeating-linear-gradient(135deg,#6a5a48 0 4px,var(--c) 4px 8px);border:1px solid rgba(255,255,255,.35)}
 #actB{display:none;width:86px;height:86px;border-radius:50%;padding:0;border:2px solid #ffd27a;background:rgba(60,40,20,.55)}#actB .i{width:40px;height:40px}
 body.touch #actB{display:inline-flex}
@@ -773,7 +773,7 @@ let hAbs=0,vz=0,grounded=true,diveD=0,lastG=0;
 const found=[0,0,0,0,0,0,0,0,0,0]; // 8 ядро робота, 9 детали монстров // 0-2 цвета, 3 перламутр, 4 подводные, 5 невесомость, 6 искры
 const MATS=['earth','stone','silt','metal','clay','brick','wood','spiral','shell','ironOre','copperOre','iron','copper','steel','trona','weed','soda','iodine','sand','pearl','glass','fiber','rope'];
 const mat={}, hutStore={}; MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; }); const EXTRA=['ironOre','copperOre','iron','copper','steel','trona','weed','soda','iodine','sand','pearl','glass','fiber','rope'], HUT_R=15;
-let testPack=0; const packCap=()=>Math.round(8+12*skill.exp/100)+testPack;   // рюкзак растёт с опытом (в тест-режиме +60)
+let testPack=0; const packCap=()=>Math.round(15+12*skill.exp/100)+testPack;   // рюкзак растёт с опытом (в тест-режиме +60)
 const packSum=()=>MATS.reduce((a,k)=>a+mat[k],0);
 const hutSum=()=>MATS.reduce((a,k)=>a+hutStore[k],0);
 const hutCap=()=>huts.reduce((a,h)=>a+(h.depot?150:h.stone?80:40),0)+(rooms.barn?150:0);   // амбар у дома +150   // избушка 40, каменная 80, склад 150
@@ -837,7 +837,7 @@ function newGame(){
     for(let i=0;i<600;i++){ const a=land[Math.floor(Math.random()*land.length)].zDir, c=randDirNear(a,30/R), h=height(c), m=vd(c);
       if(h>.4&&h<3&&!inRiver(c)&&m>12&&m<35&&clayAt(c)===0){ pDir=c; break; } } }
   fwd=new V3(0,1,0).addScaledVector(pDir,-pDir.y).normalize(); if(fwd.lengthSq()<.5) fwd.set(1,0,0).addScaledVector(pDir,-pDir.x).normalize();
-  SK.forEach(k=>skill[k]=0); found.fill(0); MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; }); kiln.on=false; kiln.T=20; kiln.fuel=0; kilnStore=0; sm.on=false; sm.T=20; sm.fuel=0; sm.air=0; ch.on=false; ch.T=20; ch.fuel=0; smStore.copper=smStore.iron=smStore.steel=smStore.glass=0; sandHint=false; chStore.soda=chStore.iodine=0; tronaHint=false; oreHint=false; robotLv=1; robotHp=100; tumbleHint=false; testPack=0; seeds=0; gems=0; flyBoost=0; eggs.length=0; pets.forEach(p=>world.remove(p.g)); pets.length=0; chupaHint=seedHint=false; kilnHint=clayHint=false; hutWater=0; gunLv=0; owned.length=0; owned.push(0); stopPlace(); fac=null; rooms.barn=rooms.work=rooms.bath=false; if(inRoom){ inRoom=null; roomStack.length=0; show('roomBar',false); } wandQ=WAND_Q; chasing=false; setTool(0,true); pendingSpell=null; flask=0; hasRobot=false; if(robot){ scene.remove(robot); robot=null; } monsters.length=0; monT=0; parts=0; swimLessons=0; hasZeroG=false; dive=null; target=null;
+  SK.forEach(k=>skill[k]=0); found.fill(0); MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; }); drops.forEach(p=>p.g.parent&&p.g.parent.remove(p.g)); drops.length=0; kiln.on=false; kiln.T=20; kiln.fuel=0; kilnStore=0; sm.on=false; sm.T=20; sm.fuel=0; sm.air=0; ch.on=false; ch.T=20; ch.fuel=0; smStore.copper=smStore.iron=smStore.steel=smStore.glass=0; sandHint=false; chStore.soda=chStore.iodine=0; tronaHint=false; oreHint=false; robotLv=1; robotHp=100; tumbleHint=false; testPack=0; seeds=0; gems=0; flyBoost=0; eggs.length=0; pets.forEach(p=>world.remove(p.g)); pets.length=0; chupaHint=seedHint=false; kilnHint=clayHint=false; hutWater=0; gunLv=0; owned.length=0; owned.push(0); stopPlace(); fac=null; rooms.barn=rooms.work=rooms.bath=false; if(inRoom){ inRoom=null; roomStack.length=0; show('roomBar',false); } wandQ=WAND_Q; chasing=false; setTool(0,true); pendingSpell=null; flask=0; hasRobot=false; if(robot){ scene.remove(robot); robot=null; } monsters.length=0; monT=0; parts=0; swimLessons=0; hasZeroG=false; dive=null; target=null;
   swimHint=flyHint=diveHint=false; life=100; dead=false; hAbs=height(pDir); vz=0; grounded=true; diveD=0; lastG=hAbs;
   camFwd.copy(fwd); holeList=holes; seen.clear(); ensureOreNear('fe',25,60); ensureOreNear('cu',30,90); ensureOreNear('tr',20,70); ensureOreNear('sd',15,70); initWeed(); initSea(); initTumbles(); initFlora(); initCacti(); initCritters(); initHerds(); rebuildPatch(); rebuildGrass(); drawHud();
 }
@@ -906,12 +906,29 @@ const WHERE={ earth:['dig'], stone:['dig','mountain','|','hammer','×2'], silt:[
 function whereHtml(k){ const w=WHERE[k]; if(!w) return ''; const head=k[0]==='a'&&k.length===2?typeIcon(+k[1]):icon(k);
   return head+ar+w.map(x=>x==='|'?'<span class="eq">/</span>':x[0]==='<'?x:x[0]==='×'?`<span>${x}</span>`:icon(x)).join(' '); }
 let whereT=0;
-document.addEventListener('click',e=>{ const el=e.target.closest('[data-w]'); const w=$('where');
-  if(!el){ w.classList.remove('show'); return; } const h=whereHtml(el.dataset.w); if(!h) return;
-  e.stopPropagation(); e.preventDefault(); w.innerHTML=h; w.classList.add('show');
+document.addEventListener('click',e=>{ const w=$('where'), db=e.target.closest('#where .dropB');
+  if(db){ e.stopPropagation(); e.preventDefault(); dropPile(db.dataset.k); w.classList.remove('show'); return; }   // высыпать из рюкзака
+  if(e.target.closest('#where')){ e.stopPropagation(); return; }
+  const el=e.target.closest('[data-w]');
+  if(!el){ w.classList.remove('show'); return; } const k=el.dataset.w, h=whereHtml(k); if(!h) return;
+  e.stopPropagation(); e.preventDefault();
+  const canDrop=!!el.closest('#mats') && mat[k]>0 && !inRoom && !dead;   // в рюкзаке есть — можно высыпать
+  w.innerHTML=h+(canDrop?`<button class="dropB" data-k="${k}" aria-label="Высыпать">${icon('pack')}${icon('down')}</button>`:''); w.classList.add('show');
   const r=el.getBoundingClientRect(), bw=w.offsetWidth, bh=w.offsetHeight;
   w.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px'; w.style.top=(r.bottom+bh+12<innerHeight?r.bottom+8:Math.max(8,r.top-bh-8))+'px';
-  clearTimeout(whereT); whereT=setTimeout(()=>w.classList.remove('show'),4000); },true);
+  clearTimeout(whereT); whereT=setTimeout(()=>w.classList.remove('show'),5000); },true);
+// ---------- кучки: высыпал из рюкзака — лежит на земле, подошёл позже — подобрал ----------
+const drops=[];
+function dropPile(k){ const n=mat[k]; if(!(n>0)) return; mat[k]=0;
+  const d=pDir.clone().addScaledVector(fwd,-1.2/R).normalize();   // за спиной, чтобы сразу не подобрать
+  let g=chunk('#aaa',surface(d,.45),.24,k); if(g.material.depthTest===false){ g.material.depthTest=true; g.renderOrder=0; }
+  drops.push({k,n,dir:d,g,armed:false}); toast(icon('pack')+' → '+icon(k)+' '+(Math.round(n*10)/10),1400); drawHud(); }
+function updDrops(time){ for(let i=drops.length-1;i>=0;i--){ const p=drops[i], dd=p.dir.distanceTo(pDir)*R;
+    p.g.position.copy(surface(p.dir,.45+.08*Math.sin(time*2+i)));
+    if(dd>3) p.armed=true;   // отошёл — теперь можно подобрать обратно
+    if(p.armed && dd<1.4 && !dead && !inRoom){ const room=packCap()-packSum(); if(room<=0) continue;
+      const v=Math.min(room,p.n); mat[p.k]+=v; p.n-=v; toast(icon(p.k)+' +'+(Math.round(v*10)/10),1000); drawHud();
+      if(p.n<=1e-6){ drops.splice(i,1); magnet(p.g); } } } }
 $('moreB').onclick=()=>document.body.classList.toggle('menuOpen');
 document.querySelector('.right').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b && b.id!=='moreB' && b.id!=='actB' && b.id!=='upB') setTimeout(()=>document.body.classList.remove('menuOpen'),150); });   // выбрал — меню закрылось
 const ROOM_ACT=['barn','kiln','sm','ch','work'];
@@ -1262,12 +1279,12 @@ function killMonster(i){ const m=monsters[i]; world.remove(m.g);
     world.add(piece); pops.push({m:piece,dir:m.dir.clone().addScaledVector(new V3(Math.random()-.5,Math.random()-.5,Math.random()-.5),1.5/R).normalize(),t:0}); }
   // добыча: металл, детали, кусочек света (лечит), редко — целый артефакт
   const L=m.kind.loot, metal=+(.4*m.lv*L).toFixed(1), pc=Math.max(1,Math.round(m.lv*L*.7));
-  store('metal',metal); parts+=pc; for(let q=0;q<3;q++) magnet(chunk(q?'#c8d0e0':'#ffd27a',m.g.position.clone(),.2),.35+q*.1); add('exp',2*L); add('tech',1);
+  store('metal',metal); parts+=pc; for(let q=0;q<3;q++) magnet(chunk(q?'#c8d0e0':'#ffd27a',m.g.position.clone(),.2,q?'metal':'part'),.35+q*.1); add('exp',2*L); add('tech',1);
   let msg=icon('monster')+' ✕ · '+icon('metal')+' +'+metal+' · '+icon('part')+' +'+pc;
   const heal=Math.round((8+4*m.lv)*L);
   if(m.env==='water'){   // водный: свет и добыча всплывают и сами летят к тебе — нырять не надо; бонусом водоросли
     const g=Math.min(maxLife()-life,heal); life+=g; const lbm=new THREE.Mesh(fruitGeo,new THREE.MeshBasicMaterial({color:'#fff3c4'})); lbm.position.copy(m.g.position); world.add(lbm); magnet(lbm,.2);
-    const wn=m.kind.n==='big'?3:1; store('weed',wn); for(let q=0;q<wn;q++) magnet(chunk(MATCOL.weed,m.g.position.clone(),.18),.3+q*.1);
+    const wn=m.kind.n==='big'?3:1; store('weed',wn); for(let q=0;q<wn;q++) magnet(chunk(MATCOL.weed,m.g.position.clone(),.18,'weed'),.3+q*.1);
     msg+=' · '+icon('life')+' +'+Math.round(g)+' · '+icon('weed')+' +'+wn; }
   else { const lb=new THREE.Mesh(fruitGeo,new THREE.MeshBasicMaterial({color:'#fff3c4',transparent:true,opacity:0})); lb.position.copy(surface(m.dir,.3)); lb.visible=false; world.add(lb);
     shards.push({m:lb,dir:m.dir.clone(),type:9,alive:true,ph:0,heal}); }
@@ -1534,7 +1551,13 @@ function magnet(o,delay=0){ if(!o.parent) world.add(o); o.updateMatrixWorld(true
   const halo=new THREE.Mesh(haloGeo,new THREE.MeshBasicMaterial({color:'#fff3b0',transparent:true,opacity:0,depthWrite:false}));   // свечение: видно, что летит к тебе
   halo.scale.setScalar(sz/Math.max(.01,o.scale.x)); o.add(halo);
   flying.push({o,halo,t:-delay,p0:null,s0:o.scale.clone(),tr:0}); }
-function chunk(col,pos,sz=.22){ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(sz,0),new THREE.MeshBasicMaterial({color:col})); m.position.copy(pos); world.add(m); return m; }
+const picTex={}, picLoader=new THREE.TextureLoader();
+const picOf=k=>{ if(!IMG[k]) return null; if(!picTex[k]) picTex[k]=picLoader.load(IMG[k]); return picTex[k]; };
+function chunk(col,pos,sz=.22,kind){   // добыча в мире: картинка ресурса (всегда лицом к камере); нет картинки — цветной камушек
+  const tx=kind&&picOf(kind); let m;
+  if(tx){ m=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false})); m.renderOrder=20; m.scale.setScalar(sz*4.2); }   // поверх героя — видно, что полетело в рюкзак
+  else m=new THREE.Mesh(new THREE.IcosahedronGeometry(sz,0),new THREE.MeshBasicMaterial({color:col}));
+  m.position.copy(pos); world.add(m); return m; }
 function updFlying(dt){
   for(let i=trail.length-1;i>=0;i--){ const d=trail[i]; d.t+=dt; d.m.material.opacity=Math.max(0,.9-d.t*2.2); d.m.scale.setScalar(1-d.t); if(d.t>.4){ world.remove(d.m); trail.splice(i,1); } }
   for(let i=flying.length-1;i>=0;i--){ const f=flying[i]; f.t+=dt; if(f.t<0) continue; if(!f.p0) f.p0=f.o.position.clone();
@@ -1554,7 +1577,7 @@ function chupaBall(c,out){ return c.ball.getWorldPosition(out); }
 function gotSeed(){ seeds++; add('magic',.5); toast(icon('seed')+' +1'+(seedHint?'':' → '+icon('book')+' '+icon('baobab')),seedHint?1400:4500); seedHint=true; drawHud(); }
 function dropSeed(c,i,hand){   // семечко с шара: рукой (в полёте) — сразу, выстрелом — падает на землю
   const m=c.sm[i]; m.getWorldPosition(tmpS); c.seeds--; c.t=0;
-  if(hand){ magnet(chunk('#d8ffe0',tmpS,.26)); gotSeed(); add('fly',.5); return; }
+  if(hand){ magnet(chunk('#d8ffe0',tmpS,.26,'seed')); gotSeed(); add('fly',.5); return; }
   const fm=new THREE.Mesh(seedGeo,new THREE.MeshBasicMaterial({color:'#b8ffc8'}));  fm.position.copy(tmpS); world.add(fm);
   const up=tmpS.clone().normalize(); fallen.push({m:fm,up,v:up.clone().multiplyScalar(2),landed:false,dt0:x=>x}); add('exp',.3); }
 function seedAt(x,y){   // клик ружьём рядом с семечком (в пределах 40 пикселей) — целимся в него
@@ -1693,7 +1716,7 @@ function updFlora(dt,time){
     else if(b.state==='grown') b.g.quaternion.setFromUnitVectors(new V3(0,1,0),b.dir); }
   for(let i=piles.length-1;i>=0;i--){ const p=piles[i]; if(p.dir.distanceTo(pDir)*R>1.8||dead) continue;   // дрова лежат кучей — берёшь, сколько влезет
     const room=nearHut()?hutCap()-hutSum():packCap()-packSum(), take=Math.floor(Math.min(p.n,room)); if(take<1){ if(!p.full){ p.full=true; toast(icon('pack')+' ✕ · '+icon('wood')+' '+p.n); } continue; }
-    p.full=false; store('wood',take); for(let q=0;q<Math.min(5,take);q++) magnet(chunk('#b07a44',p.g.position.clone().addScaledVector(p.g.position.clone().normalize(),.4),.2),q*.08); p.n-=take; toast(icon('wood')+' +'+take+(p.n?' · '+p.n:''),1500); drawHud();
+    p.full=false; store('wood',take); for(let q=0;q<Math.min(5,take);q++) magnet(chunk('#b07a44',p.g.position.clone().addScaledVector(p.g.position.clone().normalize(),.4),.2,'wood'),q*.08); p.n-=take; toast(icon('wood')+' +'+take+(p.n?' · '+p.n:''),1500); drawHud();
     if(p.n<=0){ world.remove(p.g); piles.splice(i,1); } } }
 // ---------- твёрдые предметы: сквозь не пройти, на шар/пень/печь можно встать ----------
 function solids(){ const out=[];
@@ -1960,9 +1983,9 @@ function killEel(e){ e.dead=true; e.segs.forEach(m=>world.remove(m)); add('exp',
   const metal=+(.4*e.lv).toFixed(1), pc=Math.max(1,Math.round(e.lv*.7)); store('metal',metal); parts+=pc; const t=Math.floor(Math.random()*3); found[t]++;
   const heal=Math.round(8+4*e.lv), g=Math.min(maxLife()-life,heal); life+=g; const pos=e.segs[0].position.clone();
   const lbm=new THREE.Mesh(fruitGeo,new THREE.MeshBasicMaterial({color:'#fff3c4'})); lbm.position.copy(pos); world.add(lbm); magnet(lbm,.2);
-  for(let q=0;q<2;q++) magnet(chunk(q?'#c8d0e0':'#ffd27a',pos.clone(),.2),.35+q*.1);
+  for(let q=0;q<2;q++) magnet(chunk(q?'#c8d0e0':'#ffd27a',pos.clone(),.2,q?'metal':'part'),.35+q*.1);
   let msg=icon('eel')+' ✕ · '+icon('metal')+' +'+metal+' · '+icon('part')+' +'+pc+' · '+typeIcon(t)+' · '+icon('life')+' +'+Math.round(g);
-  if(Math.random()<.35){ store('pearl',1); magnet(chunk('#f4eef8',pos.clone(),.15),.5); msg+=' · '+icon('pearl')+' +1'; }
+  if(Math.random()<.35){ store('pearl',1); magnet(chunk('#f4eef8',pos.clone(),.15,'pearl'),.5); msg+=' · '+icon('pearl')+' +1'; }
   while(parts>=3){ parts-=3; found[0]++; msg+=' · '+icon('part')+'×3 → '+typeIcon(0); }
   toast(msg,3000); e.respawn=180; drawHud(); }
 let pearlTip=0;
@@ -1974,7 +1997,7 @@ function updSea(dt,time){ pearlTip-=dt;
       if(sh.ready && !under && !dead && pearlTip<=0){ sh.pr.getWorldPosition(tmpS); if(tmpS.distanceTo(hp)<5){ pearlTip=25; toast(icon('dive')+' ↓ → '+icon('pearl'),3000); } }
       sh.pr.visible=sh.ready; if(sh.ready) sh.pr.material.color.setHSL((time*.15+sh.ph)%1,.5,.5+.4*gazeM);
       if(sh.ready && under && !dead && open>.45){ sh.pr.getWorldPosition(tmpS); if(tmpS.distanceTo(hp)<1.9){ sh.ready=false; sh.t=240; store('pearl',1); add('magic',.6); add('dive',.5);
-        magnet(chunk('#f4eef8',tmpS.clone(),.13),0); toast(icon('pearl')+' +1'+(pearlHint?'':' · '+icon('pearl')+' → '+icon('magic')),pearlHint?1500:4500); pearlHint=true; drawHud(); } } } }
+        magnet(chunk('#f4eef8',tmpS.clone(),.13,'pearl'),0); toast(icon('pearl')+' +1'+(pearlHint?'':' · '+icon('pearl')+' → '+icon('magic')),pearlHint?1500:4500); pearlHint=true; drawHud(); } } } }
   for(const e of eels){
     if(e.dead){ e.respawn-=dt; if(e.respawn<=0){ e.dead=false; e.hp=e.max; e.ext=0; e.state='hide'; e.segs.forEach(m=>world.add(m)); } continue; }
     const near=e.dir.distanceTo(pDir)*R; e.cool-=dt; e.hitT-=dt; if(near>45) { e.segs.forEach(m=>m.visible=false); continue; } e.segs.forEach(m=>m.visible=true);
@@ -2193,7 +2216,7 @@ function dig(spot){
   if(clayHere && !clayHint){ clayHint=true; setTimeout(()=>toast(icon('clay')+' + '+icon('stone')+' → '+icon('book')+' '+icon('kiln'),5000),1400); }
   if(hammer){ add('tech',.3); if(mountain && !hammerHint){ hammerHint=true; setTimeout(()=>toast(icon('hammer')+' '+icon('mountain')+' ×3 · '+icon('stone')+' ×2',3500),1400); } }
   { const vl=kind==='clay'?veins:kind==='ironOre'?feVeins:kind==='copperOre'?cuVeins:kind==='trona'?trVeins:kind==='sand'?sdVeins:null; if(vl) drainVein(vl,kind,spot,dd); }
-  store(kind,dd*(hammer&&kind==='stone'?2:1)); magnet(chunk(MATCOL[kind]||'#aaa',spot.clone().multiplyScalar(R+Math.max(height(spot),0)+.2),.18+Math.min(.2,dd*.1)),.15);
+  store(kind,dd*(hammer&&kind==='stone'?2:1)); magnet(chunk(MATCOL[kind]||'#aaa',spot.clone().multiplyScalar(R+Math.max(height(spot),0)+.2),.18+Math.min(.2,dd*.1),kind),.15);
   let rootMsg=null;
   for(const c of chupas){ if(c.state!=='up') continue; const dh=c.dir.distanceTo(spot)*R;   // докопался до корня-спирали
     if(dh<c.rootR && D+dd>=c.rootD-.05){ c.rootHits++;
@@ -2449,7 +2472,7 @@ function frame(){
   updFx(dt); updGeysers(dt,time); updGhost(); updCacti(dt,time); updGoal(dt); $('goal').style.display=inRoom||dead?'none':''; gazeTimer+=dt; if(gazeTimer>2){ gazeTimer=0; refreshGaze(); } if(wandQ<WAND_Q) wandQ=Math.min(WAND_Q,wandQ+dt/1.5);
   if(toolMeshes[3].userData.cr) toolMeshes[3].userData.cr.scale.setScalar(.5+.5*wandQ/WAND_Q);
   if(flyBoost>0) flyBoost-=dt;
-  kilnStep(dt); smStep(dt); $('smB').style.display='none'; { const dr=!inRoom&&!dead?nearDoor():null; $('kilnB').style.display=dr?'':'none'; if(dr) $('kilnB').innerHTML=icon('door')+icon(ROOM_I[dr.key]); } updTumbles(dt,time); updWeed(dt,time); updSea(dt,time); updFlora(dt,time); updFlying(dt); updBag(dt); updRoots(dt,time); updCritters(dt,time); updPets(dt,time); updHerds(dt,time); updLock(time); updMapReveal(dt); 
+  kilnStep(dt); smStep(dt); $('smB').style.display='none'; { const dr=!inRoom&&!dead?nearDoor():null; $('kilnB').style.display=dr?'':'none'; if(dr) $('kilnB').innerHTML=icon('door')+icon(ROOM_I[dr.key]); } updTumbles(dt,time); updWeed(dt,time); updSea(dt,time); updFlora(dt,time); updFlying(dt); updBag(dt); updDrops(time); updRoots(dt,time); updCritters(dt,time); updPets(dt,time); updHerds(dt,time); updLock(time); updMapReveal(dt); 
   // ---- фляжка набирается в воде и у родника ----
   if(((inWater&&!deep)||atSpring) && flask<FLASK){ flask=Math.min(FLASK,flask+dt*1.5); }
   const fn=document.getElementById('flaskN'); if(fn) fn.textContent=Math.floor(flask)+'/'+FLASK;
