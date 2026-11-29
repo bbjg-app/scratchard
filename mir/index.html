@@ -527,10 +527,11 @@ function tangentFrame(dir){ const t1=new V3(1,0,0).cross(dir); if(t1.lengthSq()<
 
 let waterMesh=null, wetW=.5, waterLvl=0;   // влажность 0…1: дождь — растёт, сухо — медленно падает
 let world=null, geo, nV, unit, base, artifacts=[], holes=[], shards=[], centers=[];
+let loadSeed=null;
 function buildWorld(){
   if(world){ scene.remove(world); world.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
   world=new THREE.Group(); scene.add(world); holeList=[];
-  seed=Math.floor(Math.random()*1e9); const r=rng(seed);
+  seed=loadSeed!=null?loadSeed:Math.floor(Math.random()*1e9); loadSeed=null; const r=rng(seed);
   R=Math.round(BASE_R*(1+r()*.5)); const k=(R/BASE_R)**2;
   mountains=[]; lakes=[]; rivers=[];
   for(let i=0;i<Math.round(7*k);i++){ const w=(10+r()*12)/R; mountains.push({c:randUnit(r),h:8+r()*18,w,cut:(3*w)**2/2,ph:r()*6}); }
@@ -828,8 +829,8 @@ const SKILL_INFO={
   intu:{i:'intu',n:'Интуиция',a:'a-glow',r:['dig','→','spark','→','intu','+'],t:'Растёт за выкопанные артефакты. Свечение зон видно дальше и ярче.'},
   seek:{i:'seek',n:'Искатель',a:'a-glow',r:['seek','→','spark','+'],t:'Растёт за подобранные искры. Искры видно с большего расстояния.'}
 };
-function newGame(){
-  buildWorld();
+function newGame(S){
+  if(S) loadSeed=S.seed; buildWorld();
   const land=artifacts.filter(a=>a.type<3); const near=land[Math.floor(Math.random()*land.length)].zDir;
   pDir=near.clone(); for(let i=0;i<400;i++){ const c=randDirNear(near,30/R); const h=height(c); if(h>.4&&h<3&&!inRiver(c)&&c.distanceTo(near)*R>12){ pDir=c; break; } }
   // ступень 1: рядом со стартом (15–35 м) должна быть рыжая жила глины
@@ -840,7 +841,40 @@ function newGame(){
   SK.forEach(k=>skill[k]=0); found.fill(0); MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; }); drops.forEach(p=>p.g.parent&&p.g.parent.remove(p.g)); drops.length=0; kiln.on=false; kiln.T=20; kiln.fuel=0; kilnStore=0; sm.on=false; sm.T=20; sm.fuel=0; sm.air=0; ch.on=false; ch.T=20; ch.fuel=0; smStore.copper=smStore.iron=smStore.steel=smStore.glass=0; sandHint=false; chStore.soda=chStore.iodine=0; tronaHint=false; oreHint=false; robotLv=1; robotHp=100; tumbleHint=false; testPack=0; seeds=0; gems=0; flyBoost=0; eggs.length=0; pets.forEach(p=>world.remove(p.g)); pets.length=0; chupaHint=seedHint=false; kilnHint=clayHint=false; hutWater=0; gunLv=0; owned.length=0; owned.push(0); stopPlace(); fac=null; rooms.barn=rooms.work=rooms.bath=false; if(inRoom){ inRoom=null; roomStack.length=0; show('roomBar',false); } wandQ=WAND_Q; chasing=false; setTool(0,true); pendingSpell=null; flask=0; hasRobot=false; if(robot){ scene.remove(robot); robot=null; } monsters.length=0; monT=0; parts=0; swimLessons=0; hasZeroG=false; dive=null; target=null;
   swimHint=flyHint=diveHint=false; life=100; dead=false; hAbs=height(pDir); vz=0; grounded=true; diveD=0; lastG=hAbs;
   camFwd.copy(fwd); holeList=holes; seen.clear(); ensureOreNear('fe',25,60); ensureOreNear('cu',30,90); ensureOreNear('tr',20,70); ensureOreNear('sd',15,70); initWeed(); initSea(); initTumbles(); initFlora(); initCacti(); initCritters(); initHerds(); rebuildPatch(); rebuildGrass(); drawHud();
+  if(S) applySave(S);
 }
+// ---------- автосохранение: раз в 30 с и при сворачивании; открыл снова — с того же места ----------
+const SAVE_KEY='mirSave1'; let saveT=0, loadingSave=false;
+const v3a=v=>[+v.x.toFixed(6),+v.y.toFixed(6),+v.z.toFixed(6)], a3v=a=>new V3(a[0],a[1],a[2]).normalize();
+function saveGame(){ if(dead||loadingSave||!world) return; try{
+  const S={v:1,seed,p:v3a(pDir),f:v3a(fwd),life,skill:{...skill},swimLessons,hasZeroG,mat:{...mat},hutStore:{...hutStore},found:[...found],gems,seeds,parts,flask,hutWater,
+    owned:[...owned],gunLv,hasRobot,robotLv,rooms:{...rooms},
+    holes:holes.filter(h=>h.depth>.15).slice(-200).map(h=>({d:v3a(h.dir),r:h.r,n:h.n,depth:h.depth,depth0:h.depth0,t:h.t,life:h.life,m:!!h.mountain,hint:h.hint})),
+    art:artifacts.map(a=>a.alive?1:0),
+    huts:huts.map(h=>({d:v3a(h.dir),q:h.g.quaternion.toArray(),stone:!!h.stone,depot:!!h.depot})),
+    fac:fac?{d:v3a(fac.dir),t2:v3a(fac.t2),has:{...fac.has}}:null,
+    springs:springs.map(x=>v3a(x.dir)), drops:drops.map(x=>({k:x.k,n:x.n,d:v3a(x.dir)})),
+    kilnStore, smStore:{...smStore}, chStore:{...chStore}};
+  localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} }
+function applySave(S){ loadingSave=true;
+  try{
+    Object.assign(skill,S.skill); swimLessons=S.swimLessons||0; hasZeroG=!!S.hasZeroG; Object.assign(mat,S.mat); Object.assign(hutStore,S.hutStore);
+    (S.found||[]).forEach((v,i)=>found[i]=v); gems=S.gems||0; seeds=S.seeds||0; parts=S.parts||0; flask=S.flask||0; hutWater=S.hutWater||0;
+    owned.length=0; (S.owned||[0]).forEach(w=>owned.push(w)); gunLv=S.gunLv||0;
+    Object.assign(rooms,S.rooms||{}); kilnStore=S.kilnStore||0; Object.assign(smStore,S.smStore||{}); Object.assign(chStore,S.chStore||{});
+    (S.art||[]).forEach((v,i)=>{ const a=artifacts[i]; if(a && !v){ a.alive=false; a.zone.visible=false; } });
+    for(const h of S.holes||[]){ const r=h.r; holes.push({dir:a3v(h.d),r,cosR:1-.5*(r/R)**2,n:h.n,depth:h.depth,depth0:h.depth0,t:h.t,life:h.life,mountain:h.m,hint:h.hint||'first'}); }
+    for(const h of S.huts||[]){ const d=a3v(h.d); if(h.depot) buildDepot(d); else if(h.stone) buildStoneHut(d); else buildHut(d); const H=huts[huts.length-1]; if(H&&h.q) H.g.quaternion.fromArray(h.q); if(H) decorateHut(H); }
+    if(S.fac){ const d=a3v(S.fac.d), keep=pDir.clone(); pDir.copy(d.clone().addScaledVector(a3v(S.fac.t2).negate(),6/R).normalize()); buildFactory(d); pDir.copy(keep); if(S.fac.has.sm) addWing('sm'); if(S.fac.has.ch) addWing('ch'); }
+    for(const d of S.springs||[]) buildSpring(a3v(d));
+    for(const x of S.drops||[]){ const d=a3v(x.d); let g=chunk('#aaa',surface(d,.45),.24,x.k); if(g.material.depthTest===false){ g.material.depthTest=true; g.renderOrder=0; } drops.push({k:x.k,n:x.n,dir:d,g,armed:false}); }
+    if(S.hasRobot && !hasRobot){ hasRobot=true; spawnRobot(); } if(S.robotLv) setRobotLv(S.robotLv);
+    pDir=a3v(S.p); fwd.copy(a3v(S.f)); fwd.addScaledVector(pDir,-fwd.dot(pDir)).normalize(); camFwd.copy(fwd);
+    life=Math.max(20,S.life||100); hAbs=Math.max(height(pDir),0); vz=0; grounded=true; lastG=hAbs;
+    setTool(0,true); drawTools(); patchDirty=true; rebuildPatch(); drawHud(); setTimeout(()=>refreshGaze(true),100);
+  }catch(e){ console.warn('save broken',e); try{ localStorage.removeItem(SAVE_KEY); }catch(_){} }
+  loadingSave=false; }
+addEventListener('pagehide',saveGame); document.addEventListener('visibilitychange',()=>{ if(document.hidden) saveGame(); });
 let dive=null;
 
 // ---------- инструменты ----------
@@ -1085,10 +1119,10 @@ $('patBtn').onclick=()=>{ patternOn=!patternOn; markCB(); };
 $('cbReset').onclick=()=>{ patternOn=true; applyMode(DEF_MODE); };
 function revive(frac){ dead=false; life=Math.max(1,maxLife()*frac); vz=0; grounded=true; diveD=0; target=null; for(let i=monsters.length-1;i>=0;i--) if(monsters[i].dir.distanceTo(pDir)*R<20){ world.remove(monsters[i].g); monsters.splice(i,1); } monT=0; show('deadPanel',false); }
 $('revive').onclick=()=>{ revive(.5); toast(icon('life')+' 50 %'); };
-$('newPlanet').onclick=()=>{ show('deadPanel',false); toast(icon('gear')+' …'); setTimeout(()=>{ newGame(); markCB(); },50); };
+$('newPlanet').onclick=()=>{ show('deadPanel',false); toast(icon('gear')+' …'); setTimeout(()=>{ newGame(); markCB(); saveGame(); },50); };
 $('testBtn').onclick=()=>{ setTimeout(()=>refreshGaze(true),50); revive(1); for(const w of [2,3,4,1]) if(!owned.includes(w)) owned.push(w); gunLv=Math.max(gunLv,1); gems=Math.max(gems,1); mat.fiber=Math.max(mat.fiber,3); mat.rope=Math.max(mat.rope,1); drawTools(); swimLessons=5; SK.forEach(k=>skill[k]=Math.max(skill[k],60)); hasZeroG=true; for(let t=0;t<5;t++) found[t]+=5;
   mat.earth=4; mat.stone=6; mat.silt=2; mat.clay=6; mat.wood=Math.max(mat.wood,40); seeds=Math.max(seeds,3); testPack=60; mat.ironOre=Math.max(mat.ironOre,9); mat.copperOre=Math.max(mat.copperOre,4); mat.trona=Math.max(mat.trona,6); mat.sand=Math.max(mat.sand,3); mat.soda=Math.max(mat.soda,1); mat.weed=Math.max(mat.weed,4); mat.copper=Math.max(mat.copper,2); mat.iron=Math.max(mat.iron,1); mat.brick=Math.max(mat.brick,12); mat.stone=Math.max(mat.stone,10); flask=FLASK; parts=Math.max(parts,2); mat.metal=2; if(!hasRobot){ hasRobot=true; spawnRobot(); } life=maxLife(); show('panel',false); toast('✓ '+icon('fly')+icon('dive')+icon('book')+icon('robot'),3000); drawHud(); };
-$('restart').onclick=()=>{ show('panel',false); toast(icon('gear')+' …'); setTimeout(()=>{ newGame(); markCB(); },50); };
+$('restart').onclick=()=>{ show('panel',false); toast(icon('gear')+' …'); setTimeout(()=>{ newGame(); markCB(); saveGame(); },50); };
 
 function drawHud(){
   const hx=c=>'#'+c.getHexString();
@@ -2484,6 +2518,7 @@ function frame(){
     if(hs){ scene.remove(b.m); bolts.splice(i,1); continue; }
     if(b.w===3){ b.tr=(b.tr||0)+dt; if(b.tr>.025){ b.tr=0; const d=new THREE.Mesh(boltGeo,new THREE.MeshBasicMaterial({color:'#6aaeff',transparent:true})); d.position.copy(b.m.position); d.scale.setScalar(1.1); scene.add(d); fxs.push({o:d,t:0,life:.35,shrink:true}); } }
     if(groundF(b.m.position)<0 || b.t>(b.life||2)){ if(b.w===3) hitFx(b.m.position.clone(),'#6aaeff',0,1,true); scene.remove(b.m); bolts.splice(i,1); } }
+  saveT+=dt; if(saveT>30){ saveT=0; saveGame(); }
   updFx(dt); updGeysers(dt,time); updGhost(); updCacti(dt,time); updGoal(dt); $('goal').style.display=inRoom||dead?'none':''; gazeTimer+=dt; if(gazeTimer>2){ gazeTimer=0; refreshGaze(); } if(wandQ<WAND_Q) wandQ=Math.min(WAND_Q,wandQ+dt/1.5);
   if(toolMeshes[3].userData.cr) toolMeshes[3].userData.cr.scale.setScalar(.5+.5*wandQ/WAND_Q);
   if(flyBoost>0) flyBoost-=dt;
@@ -2584,7 +2619,8 @@ function frame(){
 }
 let lastClimbH=0;
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); roomCam.aspect=innerWidth/innerHeight; roomCam.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight); });
-newGame(); markCB(); lastClimbH=height(pDir); refreshGaze(true);
+{ let S=null; try{ S=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){} if(!(S&&S.v===1&&S.seed!=null)) S=null; newGame(S); }
+markCB(); lastClimbH=height(pDir); refreshGaze(true);
 camera.position.copy(pDir).multiplyScalar(R+10);
 frame();
 }
