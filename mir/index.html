@@ -157,7 +157,7 @@ body.touch .tools button{min-height:56px;min-width:56px}
 <div class="right">
   <div class="row"><button id="bookBtn" aria-label="Заклинания"></button><button id="menuBtn" aria-label="Настройки"></button><button id="camHome" aria-label="Камера"></button><button id="camBtn" aria-label="Вид"></button></div>
   <div class="row"><button id="moreB" aria-label="Меню">⋯</button><button id="actB" aria-label="Действие"></button><button class="big" id="upB" aria-label="Вверх"></button><button class="big" id="downB" aria-label="Вниз"></button><button class="big" id="run" aria-label="Бег"></button></div>
-  <div class="row"><button id="kilnB" aria-label="Печь" style="display:none"></button><button id="smB" aria-label="Плавильня" style="display:none"></button><button id="mapB" aria-label="Карта"></button><button id="drinkB" aria-label="Фляжка"></button></div>
+  <div class="row"><button id="kilnB" aria-label="Печь" style="display:none"></button><button id="smB" aria-label="Плавильня" style="display:none"></button><button id="carB" aria-label="Электрокар" style="display:none"></button><button id="mapB" aria-label="Карта"></button><button id="drinkB" aria-label="Фляжка"></button></div>
 </div>
 <div class="toast" id="toast"></div><div id="where"></div>
 <div id="vig"></div>
@@ -207,6 +207,15 @@ body.touch .tools button{min-height:56px;min-width:56px}
   <div class="row" style="display:flex;gap:6px"><button id="smLog" style="flex:1"></button><button id="smAir" style="flex:1;min-height:64px;font-size:18px"></button></div>
   <button id="smClose">OK</button>
   <div class="help" id="smHelp">Настоящая технология: медь из малахита плавят при 1100–1200 °C. Железо в такой печи не плавится: при 1250–1350 °C из руды выходит губчатая «крица». Сталь — железо с углём при ~1500 °C. Без мехов (воздуха) жар выше ~1150 °C не поднять. Перегрев — металл уходит в шлак. Стекло: кварцевый песок + сода + известь (здесь — камень-известняк); сода снижает температуру плавления песка, древнее стекло варили около 1100 °C. Упрощение: вместо древесного угля дрова, крицу не проковываем, всё идёт секунды, а не часы.</div>
+</div></div>
+<div class="panel" id="elPanel"><div class="card">
+  <h2 id="elTitle"></h2>
+  <div class="kT" id="elV"></div>
+  <div class="kBar" style="flex-shrink:0;margin-top:6px"><i id="elCharge" style="background:#9ffcff"></i></div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;flex-shrink:0"><button id="elPair" style="min-height:56px"></button><button id="elFill" style="min-height:56px"></button></div>
+  <div id="elRec" style="display:flex;flex-direction:column;gap:6px;margin:8px 0;flex-shrink:0"></div>
+  <button id="elClose">OK</button>
+  <div class="help">Настоящая технология: Алессандро Вольта (1800) сложил столбиком пары кружков из двух разных металлов, между ними — ткань, смоченная солёной водой. Каждая пара даёт меньше вольта (медь + железо — около 0,8 В), пары складываются. Ткань высыхает — ток слабеет, её надо снова смочить. Провод тянут из меди. Стальной стержень в катушке под током становится постоянным магнитом. Катушка + магнит + железо = мотор. Упрощение: всё идёт сразу, а не часами.</div>
 </div></div>
 <div class="panel" id="kilnPanel"><div class="card">
   <h2 id="kTitle"></h2>
@@ -339,6 +348,12 @@ const P = {
   smelt:'<path d="M7 21l1-14h8l1 14z"/><path d="M9 7l1-4h4l1 4M10 21v-3a2 2 0 0 1 4 0v3"/>',
   air:'<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/>',
   fire:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5 1-8z"/>',
+  el:'<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>',
+  volta:'<rect x="7" y="3" width="10" height="3" rx="1"/><rect x="7" y="8" width="10" height="3" rx="1"/><rect x="7" y="13" width="10" height="3" rx="1"/><rect x="7" y="18" width="10" height="3" rx="1"/><path d="M4 4v16M20 4v16"/>',
+  wire:'<path d="M3 17c3 0 3-10 6-10s3 10 6 10 3-10 6-10"/><circle cx="3" cy="17" r="1"/><circle cx="21" cy="7" r="1"/>',
+  magnet:'<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/><path d="M6 7h4M14 7h4"/>',
+  motor:'<circle cx="11" cy="12" r="6"/><circle cx="11" cy="12" r="2"/><path d="M17 12h5M8 6l-2-2M14 6l2-2"/>',
+  car:'<path d="M3 15v-3l2-4h10l4 4h2v3z"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/><path d="M8 8v4M13 8v4"/>',
   hutS:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/><path d="M5 13.5h14M5 17h14M9 10v3.5M15 10v3.5M12 13.5V17M8 17v3M16 17v3" stroke-width="1.2"/>',
   zerog:'<circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9.5" ry="3.5"/><ellipse cx="12" cy="12" rx="9.5" ry="3.5" transform="rotate(60 12 12)"/>'
 };
@@ -804,8 +819,8 @@ hero.add(legL,legR); scene.add(hero);
 let pDir,fwd,life,dead,walkT=0,actT=0,target=null;
 let hAbs=0,vz=0,grounded=true,diveD=0,lastG=0;
 const found=[0,0,0,0,0,0,0,0,0,0]; // 8 ядро робота, 9 детали монстров // 0-2 цвета, 3 перламутр, 4 подводные, 5 невесомость, 6 искры
-const MATS=['earth','stone','silt','metal','clay','brick','wood','spiral','shell','ironOre','copperOre','iron','copper','steel','trona','weed','soda','iodine','sand','pearl','glass','fiber','rope'];
-const mat={}, hutStore={}; MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; }); const EXTRA=['ironOre','copperOre','iron','copper','steel','trona','weed','soda','iodine','sand','pearl','glass','fiber','rope'], HUT_R=15;
+const MATS=['earth','stone','silt','metal','clay','brick','wood','spiral','shell','ironOre','copperOre','iron','copper','steel','trona','weed','soda','iodine','sand','pearl','glass','fiber','rope','wire','magnet','motor'];
+const mat={}, hutStore={}; MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; }); const EXTRA=['ironOre','copperOre','iron','copper','steel','trona','weed','soda','iodine','sand','pearl','glass','fiber','rope','wire','magnet','motor'], HUT_R=15;
 let testPack=0; const packCap=()=>Math.round(15+12*skill.exp/100)+testPack;   // рюкзак растёт с опытом (в тест-режиме +60)
 const packSum=()=>MATS.reduce((a,k)=>a+mat[k],0);
 const hutSum=()=>MATS.reduce((a,k)=>a+hutStore[k],0);
@@ -818,14 +833,22 @@ const nearFac=()=>!!fac && fac.dir.distanceTo(pDir)*R<HUT_R;
 function store(kind,v){  // всё — в рюкзак; у дома рюкзак сам разгружается (unloadPack)
   if(noPick[kind]) return; const room=packCap()-packSum(); if(room<=0){ toast(icon('pack')+' ✕'); return; } mat[kind]+=Math.min(room,v); }
 const LOW=['earth','silt'];   // дешёвое: на складе уступает место ценному
-function unloadPack(toFac){   // рюкзак → склад: ценное первым, земля и ил последними; не хватает места — ценное вытесняет землю/ил со склада
-  const S=toFac?facStore:hutStore, cap=toFac?facCap():hutCap(), sum=()=>MATS.reduce((a,k)=>a+S[k],0);
+const carry={};
+// электростанция (4-й завод, решено 29.11: вольтов столб → провод → магнит → мотор)
+const elSt={pairs:0,charge:0}, elStore={wire:0,magnet:0,motor:0}; let elCar=false, carOn=false;
+const EL_PAIR={copper:2,iron:2,fiber:1,water:1}, EL_MAX=12, EL_MAG=4;   // пара столба; магниту нужно не меньше 4 пар
+const ELR={wire:{inp:{copper:1},out:{wire:2}},magnet:{inp:{steel:1,wire:2},out:{magnet:1},cur:25},motor:{inp:{wire:3,magnet:2,iron:2},out:{motor:1}}};   // взял со склада в рюкзак: у этого же склада рюкзак его обратно сам не выгружает (несёшь на другой склад)
+function unloadPack(toFac,force){   // рюкзак → склад: ценное первым, земля и ил последними; не хватает места — ценное вытесняет землю/ил со склада
+  const S=toFac?facStore:hutStore, cap=toFac?facCap():hutCap(), sum=()=>MATS.reduce((a,k)=>a+S[k],0), here=toFac?'fac':'hut';
   let n=0; const order=MATS.filter(k=>!LOW.includes(k)).concat(LOW);
-  for(const k of order){ if(mat[k]<=0) continue; let free=cap-sum();
+  for(const k of order){ if(mat[k]<=0){ delete carry[k]; continue; } if(carry[k]===here && !force) continue; delete carry[k]; let free=cap-sum();
     if(free<mat[k] && !LOW.includes(k)) for(const lo of LOW){ const take=Math.min(S[lo],mat[k]-free); if(take>0){ S[lo]-=take; free+=take; } }
     const v=Math.min(mat[k],Math.max(0,free)); if(v>0){ S[k]+=v; mat[k]-=v; n+=v; } }
   return n; }
-const valInPack=()=>MATS.some(k=>!LOW.includes(k)&&mat[k]>0);
+const valInPack=(st)=>MATS.some(k=>!LOW.includes(k)&&mat[k]>0&&(!st||carry[k]!==st));
+function takeFromStore(k,st){   // склад → рюкзак: сколько влезет
+  const S=st==='fac'?facStore:hutStore, v=Math.min(S[k],packCap()-packSum()); if(!(v>0)){ toast(icon('pack')+' ✕'); return; }
+  S[k]-=v; if(S[k]<1e-6) S[k]=0; mat[k]+=v; carry[k]=st; toast(icon(st==='fac'?'factory':'hut')+' → '+icon('pack')+' '+icon(k)+' +'+(Math.round(v*10)/10),1600); drawHud(); if(inRoom) buildRoomView(inRoom); }
 let fullT=0; const fullToast=()=>toast(icon('pack')+' → '+icon('hut')+' ✕ '+Math.round(hutSum())+'/'+hutCap(),2200);
 const SK=['tech','magic','exp','insp','hold','swim','dive','run','jump','land','fly','dig','intu','seek'];
 const skill={}; let swimLessons=0, hasZeroG=false, swimHint=false, warnT=0, flyHint=false, diveHint=false;
@@ -876,7 +899,7 @@ function newGame(S){
     for(let i=0;i<600;i++){ const a=land[Math.floor(Math.random()*land.length)].zDir, c=randDirNear(a,30/R), h=height(c), m=vd(c);
       if(h>.4&&h<3&&!inRiver(c)&&m>12&&m<35&&clayAt(c)===0){ pDir=c; break; } } }
   fwd=new V3(0,1,0).addScaledVector(pDir,-pDir.y).normalize(); if(fwd.lengthSq()<.5) fwd.set(1,0,0).addScaledVector(pDir,-pDir.x).normalize();
-  SK.forEach(k=>skill[k]=0); found.fill(0); MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; facStore[k]=0; }); barnLv=0; facLv=1; for(const k in roomPos) delete roomPos[k]; bseeds=0; bUnripe.length=0; for(const k in noPick) delete noPick[k]; flyDiscs.forEach(s=>world.remove(s.m)); flyDiscs.length=0; drops.forEach(p=>p.g.parent&&p.g.parent.remove(p.g)); drops.length=0; kiln.on=false; kiln.T=20; kiln.fuel=0; kilnStore=0; sm.on=false; sm.T=20; sm.fuel=0; sm.air=0; ch.on=false; ch.T=20; ch.fuel=0; smStore.copper=smStore.iron=smStore.steel=smStore.glass=0; sandHint=false; chStore.soda=chStore.iodine=0; tronaHint=false; oreHint=false; robotLv=1; robotHp=100; tumbleHint=false; testPack=0; seeds=0; gems=0; flyBoost=0; eggs.length=0; pets.forEach(p=>world.remove(p.g)); pets.length=0; chupaHint=seedHint=false; kilnHint=clayHint=false; hutWater=0; gunLv=0; owned.length=0; owned.push(0); stopPlace(); fac=null; rooms.barn=rooms.work=rooms.bath=false; if(inRoom){ inRoom=null; roomStack.length=0; show('roomBar',false); } wandQ=WAND_Q; chasing=false; setTool(0,true); pendingSpell=null; flask=0; hasRobot=false; if(robot){ scene.remove(robot); robot=null; } monsters.length=0; monT=0; parts=0; swimLessons=0; hasZeroG=false; dive=null; target=null;
+  SK.forEach(k=>skill[k]=0); found.fill(0); MATS.forEach(k=>{ mat[k]=0; hutStore[k]=0; facStore[k]=0; }); barnLv=0; facLv=1; for(const k in roomPos) delete roomPos[k]; bseeds=0; bUnripe.length=0; for(const k in noPick) delete noPick[k]; for(const k in carry) delete carry[k]; elSt.pairs=0; elSt.charge=0; for(const k in elStore) elStore[k]=0; elCar=false; carOn=false; setTimeout(()=>drawCarB(),0); flyDiscs.forEach(s=>world.remove(s.m)); flyDiscs.length=0; drops.forEach(p=>p.g.parent&&p.g.parent.remove(p.g)); drops.length=0; kiln.on=false; kiln.T=20; kiln.fuel=0; kilnStore=0; sm.on=false; sm.T=20; sm.fuel=0; sm.air=0; ch.on=false; ch.T=20; ch.fuel=0; smStore.copper=smStore.iron=smStore.steel=smStore.glass=0; sandHint=false; chStore.soda=chStore.iodine=0; tronaHint=false; oreHint=false; robotLv=1; robotHp=100; tumbleHint=false; testPack=0; seeds=0; gems=0; flyBoost=0; eggs.length=0; pets.forEach(p=>world.remove(p.g)); pets.length=0; chupaHint=seedHint=false; kilnHint=clayHint=false; hutWater=0; gunLv=0; owned.length=0; owned.push(0); stopPlace(); fac=null; rooms.barn=rooms.work=rooms.bath=false; if(inRoom){ inRoom=null; roomStack.length=0; show('roomBar',false); } wandQ=WAND_Q; chasing=false; setTool(0,true); pendingSpell=null; flask=0; hasRobot=false; if(robot){ scene.remove(robot); robot=null; } monsters.length=0; monT=0; parts=0; swimLessons=0; hasZeroG=false; dive=null; target=null;
   swimHint=flyHint=diveHint=false; life=100; dead=false; hAbs=height(pDir); vz=0; grounded=true; diveD=0; lastG=hAbs;
   camFwd.copy(fwd); holeList=holes; seen.clear(); ensureOreNear('fe',25,60); ensureOreNear('cu',30,90); ensureOreNear('tr',20,70); ensureOreNear('sd',15,70); initWeed(); initSea(); initTumbles(); initFlora(); initCacti(); initCritters(); initHerds(); rebuildPatch(); rebuildGrass(); drawHud();
   if(S) applySave(S);
@@ -892,18 +915,18 @@ function saveGame(){ if(dead||loadingSave||!world) return; try{
     huts:huts.map(h=>({d:v3a(h.dir),q:h.g.quaternion.toArray(),stone:!!h.stone,depot:!!h.depot})),
     fac:fac?{d:v3a(fac.dir),t2:v3a(fac.t2),has:{...fac.has}}:null,
     springs:springs.map(x=>v3a(x.dir)), drops:drops.map(x=>({k:x.k,n:x.n,d:v3a(x.dir)})),
-    kilnStore, smStore:{...smStore}, chStore:{...chStore}};
+    kilnStore, smStore:{...smStore}, chStore:{...chStore}, el:{p:elSt.pairs,c:elSt.charge,s:{...elStore},car:elCar}};
   localStorage.setItem(SAVE_KEY,JSON.stringify(S)); }catch(e){} }
 function applySave(S){ loadingSave=true;
   try{
     Object.assign(skill,S.skill); swimLessons=S.swimLessons||0; hasZeroG=!!S.hasZeroG; Object.assign(mat,S.mat); Object.assign(hutStore,S.hutStore);
     (S.found||[]).forEach((v,i)=>found[i]=v); gems=S.gems||0; seeds=S.seeds||0; bseeds=S.bseeds||0; bUnripe.length=0; (S.bUnripe||[]).forEach(t=>bUnripe.push(t)); Object.assign(facStore,S.facStore||{}); Object.assign(noPick,S.noPick||{}); parts=S.parts||0; flask=S.flask||0; hutWater=S.hutWater||0;
     owned.length=0; (S.owned||[0]).forEach(w=>owned.push(w)); gunLv=S.gunLv||0;
-    Object.assign(rooms,S.rooms||{}); barnLv=S.barnLv||(rooms.barn?2:0); facLv=S.facLv||1; for(const k in roomPos) delete roomPos[k]; Object.assign(roomPos,S.roomPos||{}); kilnStore=S.kilnStore||0; Object.assign(smStore,S.smStore||{}); Object.assign(chStore,S.chStore||{});
+    Object.assign(rooms,S.rooms||{}); barnLv=S.barnLv||(rooms.barn?2:0); facLv=S.facLv||1; for(const k in roomPos) delete roomPos[k]; Object.assign(roomPos,S.roomPos||{}); kilnStore=S.kilnStore||0; Object.assign(smStore,S.smStore||{}); Object.assign(chStore,S.chStore||{}); if(S.el){ elSt.pairs=S.el.p||0; elSt.charge=S.el.c||0; Object.assign(elStore,S.el.s||{}); elCar=!!S.el.car; setTimeout(()=>drawCarB(),0); }
     (S.art||[]).forEach((v,i)=>{ const a=artifacts[i]; if(a && !v){ a.alive=false; a.zone.visible=false; } });
     for(const h of S.holes||[]){ const r=h.r; holes.push({dir:a3v(h.d),r,cosR:1-.5*(r/R)**2,n:h.n,depth:h.depth,depth0:h.depth0,t:h.t,life:h.life,mountain:h.m,hint:h.hint||'first'}); }
     for(const h of S.huts||[]){ const d=a3v(h.d); if(h.depot) buildDepot(d); else if(h.stone) buildStoneHut(d); else buildHut(d); const H=huts[huts.length-1]; if(H&&h.q) H.g.quaternion.fromArray(h.q); if(H) decorateHut(H); }
-    if(S.fac){ const d=a3v(S.fac.d), keep=pDir.clone(); pDir.copy(d.clone().addScaledVector(a3v(S.fac.t2).negate(),6/R).normalize()); buildFactory(d); pDir.copy(keep); if(S.fac.has.kiln!==false) addWing('kiln'); facDecor(); if(S.fac.has.sm) addWing('sm'); if(S.fac.has.ch) addWing('ch'); }
+    if(S.fac){ const d=a3v(S.fac.d), keep=pDir.clone(); pDir.copy(d.clone().addScaledVector(a3v(S.fac.t2).negate(),6/R).normalize()); buildFactory(d); pDir.copy(keep); if(S.fac.has.kiln!==false) addWing('kiln'); facDecor(); if(S.fac.has.sm) addWing('sm'); if(S.fac.has.ch) addWing('ch'); if(S.fac.has.el) addWing('el'); }
     for(const d of S.springs||[]) buildSpring(a3v(d));
     for(const x of S.drops||[]){ const d=a3v(x.d); let g=chunk('#aaa',surface(d,.45),.24,x.k); if(g.material.depthTest===false){ g.material.depthTest=true; g.renderOrder=0; } drops.push({k:x.k,n:x.n,dir:d,g,armed:false}); }
     if(S.hasRobot && !hasRobot){ hasRobot=true; spawnRobot(); } if(S.robotLv) setRobotLv(S.robotLv);
@@ -978,16 +1001,20 @@ const WHERE={ earth:['dig'], stone:['dig','mountain','+','hammer','×2'], silt:[
 function whereHtml(k){ const w=WHERE[k]; if(!w) return ''; const head=k[0]==='a'&&k.length===2?typeIcon(+k[1]):icon(k);
   return head+ar+w.map(x=>x==='|'?'<span class="eq">/</span>':x==='+'?'<span class="eq">+</span>':x[0]==='<'?x:x[0]==='×'?`<span>${x}</span>`:icon(x)).join(' '); }
 let whereT=0;
-document.addEventListener('click',e=>{ const w=$('where'), db=e.target.closest('#where .dropB:not(.noB)');
+document.addEventListener('click',e=>{ const w=$('where'), tb=e.target.closest('#where .takeB');
+  if(tb){ e.stopPropagation(); e.preventDefault(); takeFromStore(tb.dataset.k,tb.dataset.s); w.classList.remove('show'); return; }   // взять со склада в рюкзак
+  const db=e.target.closest('#where .dropB:not(.noB)');
   if(db){ e.stopPropagation(); e.preventDefault(); dropPile(db.dataset.k); w.classList.remove('show'); return; }   // высыпать из рюкзака
   const nb=e.target.closest('#where .noB'); if(nb){ e.stopPropagation(); e.preventDefault(); const k=nb.dataset.k; if(noPick[k]) delete noPick[k]; else noPick[k]=1; toast(icon(k)+(noPick[k]?' ✕':' ✓'),1200); w.classList.remove('show'); drawHud(); return; }
   if(e.target.closest('#where')){ e.stopPropagation(); return; }
   const el=e.target.closest('[data-w]');
-  if(!el){ w.classList.remove('show'); return; } const k=el.dataset.w, h=whereHtml(k); if(!h) return;
+  if(!el){ w.classList.remove('show'); return; } const k=el.dataset.w, h=whereHtml(k)||(el.dataset.s?icon(k):''); if(!h) return;
   e.stopPropagation(); e.preventDefault();
-  const canDrop=!!el.closest('#mats') && mat[k]>0 && !inRoom && !dead;   // в рюкзаке есть — можно высыпать
-  const canNo=!!el.closest('#mats') && MATS.includes(k) && !['rope','brick','iron','copper','steel','glass','soda','iodine'].includes(k);   // добытое руками — можно не собирать
-  w.innerHTML=h+(canDrop?`<button class="dropB" data-k="${k}" aria-label="Высыпать">${icon('pack')}${icon('down')}</button>`:'')+(canNo?`<button class="dropB noB${noPick[k]?' on':''}" data-k="${k}" aria-label="Не собирать">${icon('pack')}${noPick[k]?'✓':'⊘'}</button>`:''); w.classList.add('show');
+  const st=el.dataset.s;   // нажал ресурс склада (дом / завод), а не рюкзака
+  const canTake=!!st && !dead && (st==='fac'?nearFac():nearHut()) && (st==='fac'?facStore:hutStore)[k]>=.05;   // стоишь у этого склада — можно взять в рюкзак
+  const canDrop=!st && !!el.closest('#mats') && mat[k]>0 && !inRoom && !dead;   // в рюкзаке есть — можно высыпать
+  const canNo=!st && !!el.closest('#mats') && MATS.includes(k) && !['rope','brick','iron','copper','steel','glass','soda','iodine','wire','magnet','motor'].includes(k);   // добытое руками — можно не собирать
+  w.innerHTML=h+(canTake?`<button class="dropB takeB" data-k="${k}" data-s="${st}" aria-label="Взять в рюкзак">${icon(st==='fac'?'factory':'hut')}→${icon('pack')}</button>`:'')+(canDrop?`<button class="dropB" data-k="${k}" aria-label="Высыпать">${icon('pack')}${icon('down')}</button>`:'')+(canNo?`<button class="dropB noB${noPick[k]?' on':''}" data-k="${k}" aria-label="Не собирать">${icon('pack')}${noPick[k]?'✓':'⊘'}</button>`:''); w.classList.add('show');
   const r=el.getBoundingClientRect(), bw=w.offsetWidth, bh=w.offsetHeight;
   w.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+r.width/2-bw/2))+'px'; w.style.top=(r.bottom+bh+12<innerHeight?r.bottom+8:Math.max(8,r.top-bh-8))+'px';
   clearTimeout(whereT); whereT=setTimeout(()=>w.classList.remove('show'),5000); },true);
@@ -1028,7 +1055,9 @@ const GOALS=[
   {sp:'barn',ok:()=>rooms.barn},
   {sp:'shut',ok:()=>huts.some(h=>h.stone)},
   {sp:'smelter',ok:()=>fac&&fac.has.sm},
-  {sp:'chem',ok:()=>fac&&fac.has.ch}];
+  {sp:'chem',ok:()=>fac&&fac.has.ch},
+  {sp:'electro',ok:()=>fac&&fac.has.el},
+  {i:'motor',ok:()=>elCar, need:()=>icon('volta')+' → '+icon('wire')+' '+icon('magnet')+' → '+icon('motor')}];
 let goalKey='', goalT=0;
 function updGoal(dt){ goalT+=dt; if(goalT<.7) return; goalT=0; const g=GOALS.find(x=>!x.ok()), el=$('goal');
   if(!g){ if(goalKey!=='done'){ goalKey='done'; el.className='goal done'; el.innerHTML=icon('spark')+' ✓'; } return; }
@@ -1037,9 +1066,9 @@ function updGoal(dt){ goalT+=dt; if(goalT<.7) return; goalT=0; const g=GOALS.fin
 $('plOk').onclick=()=>confirmPlace(); $('plNo').onclick=()=>stopPlace();
 function openWheel(on){ show('wheel',on); show('wheelInfo',false); wheelSel=null; if(on){ if(wheelMode==='build') drawBuild(); else drawWheel(); } else wheelMode='weap'; }
 // ---------- колесо стройки: в центре дом, вокруг — пристройки; ветки: Завод (Т), Природа (Ж), Магия (М) ----------
-const BUILD=[{f:'t',a:-90,steps:['shed','kiln','smelter','chem']},{f:'z',a:150,steps:['baobab','plantGem']},{f:'m',a:30,steps:['spring']}];
+const BUILD=[{f:'t',a:-90,steps:['shed','kiln','smelter','chem','electro']},{f:'z',a:150,steps:['baobab','plantGem']},{f:'m',a:30,steps:['spring']}];
 const PLACE=['hut','shut','shed','spring','baobab','plantGem'];   // ставятся на землю (силуэт); остальное пристраивается сразу
-function drawBuild(){ const C=280, R0=[0,96,150,204,258], nodes=[], lines=[];
+function drawBuild(){ const C=280, R0=[0,80,124,168,212,256], nodes=[], lines=[];
   const hasHut=huts.some(h=>!h.depot), hasStone=huts.some(h=>h.stone);
   const node=(sp,x,y,col,cls='')=>{ const done=spDone(sp)&&!PLACE.slice(3).includes(sp.id), ok=!done&&canCast(sp);
     return `<button class="wn ${cls} ${done?'cur':ok?'':'lock'}" data-bs="${sp.id}" style="left:${x}px;top:${y}px;--c:${col}" aria-label="${sp.n}">${icon(sp.i)}<small>${done?'✓':ok?'+':icon('lock')}</small></button>`; };
@@ -1181,9 +1210,9 @@ function drawHud(){
   const NO=Object.keys(noPick).map(k=>`<span data-w="${k}" class="noP">${icon(k)}⊘</span>`).join('');
   $('mats').innerHTML=`<span>${icon('pack')}${packSum().toFixed(1)}/${packCap()}</span>`+NO+`<span data-w="earth">${icon('earth')}${mat.earth.toFixed(1)}</span><span data-w="stone">${icon('stone')}${mat.stone.toFixed(1)}</span><span data-w="silt">${icon('silt')}${mat.silt.toFixed(1)}</span>`+(mat.metal?`<span data-w="metal">${icon('metal')}${mat.metal.toFixed(1)}</span>`:'')+(mat.clay?`<span data-w="clay">${icon('clay')}${mat.clay.toFixed(1)}</span>`:'')+(mat.brick?`<span data-w="brick">${icon('brick')}${Math.floor(mat.brick)}</span>`:'')+(mat.wood?`<span data-w="wood">${icon('wood')}${Math.floor(mat.wood)}</span>`:'')+(mat.shell?`<span data-w="shell">${icon('shell')}${mat.shell}</span>`:'')+EXTRA.map(k=>mat[k]?`<span data-w="${k}">${icon(k)}${+mat[k].toFixed(1)}</span>`:'').join('')
     +(hasRobot?`<span title="${RLV[robotLv].n}">${icon('robot')}${['','Al','Fe','St'][robotLv]} ${Math.round(robotHp/RLV[robotLv].hp*100)}%</span>`:'')+(parts?`<span data-w="part">${icon('part')}${parts}/3</span>`:'')
-    +(kilnStore?`<span>${icon('kiln')}${icon('brick')}${kilnStore}</span>`:'')+['copper','iron','steel','glass'].map(k=>smStore[k]?`<span>${icon('smelt')}${icon(k)}${smStore[k]}</span>`:'').join('')+['soda','iodine'].map(k=>chStore[k]?`<span>${icon('chem')}${icon(k)}${chStore[k]}</span>`:'').join('')+(gunLv>1?`<span>${icon('gun')}${gunLv}</span>`:'')
-    +(huts.length?`<span>${icon('hut')}${Math.round(hutSum())}/${hutCap()}</span><span data-w="earth">${icon('earth')}${hutStore.earth.toFixed(1)}</span><span data-w="stone">${icon('stone')}${hutStore.stone.toFixed(1)}</span><span data-w="silt">${icon('silt')}${hutStore.silt.toFixed(1)}</span><span data-w="metal">${icon('metal')}${hutStore.metal.toFixed(1)}</span>`+(hutStore.clay?`<span data-w="clay">${icon('clay')}${hutStore.clay.toFixed(1)}</span>`:'')+(hutStore.brick?`<span data-w="brick">${icon('brick')}${Math.floor(hutStore.brick)}</span>`:'')+(hutStore.wood?`<span data-w="wood">${icon('wood')}${Math.floor(hutStore.wood)}</span>`:'')+(hutStore.shell?`<span data-w="shell">${icon('shell')}${hutStore.shell}</span>`:'')+EXTRA.map(k=>hutStore[k]?`<span data-w="${k}">${icon(k)}${+hutStore[k].toFixed(1)}</span>`:'').join('')+`<span>${icon('drop')}${Math.floor(hutWater)}</span>`:'')
-    +(fac?`<span>${icon('barn')}${icon('factory')}${Math.round(facSum())}/${facCap()}</span>`+MATS.map(k=>facStore[k]>=.05?`<span data-w="${k}">${icon(k)}${+facStore[k].toFixed(1)}</span>`:'').join(''):'');
+    +(kilnStore?`<span>${icon('kiln')}${icon('brick')}${kilnStore}</span>`:'')+['copper','iron','steel','glass'].map(k=>smStore[k]?`<span>${icon('smelt')}${icon(k)}${smStore[k]}</span>`:'').join('')+['soda','iodine'].map(k=>chStore[k]?`<span>${icon('chem')}${icon(k)}${chStore[k]}</span>`:'').join('')+['wire','magnet','motor'].map(k=>elStore[k]?`<span>${icon('el')}${icon(k)}${elStore[k]}</span>`:'').join('')+(gunLv>1?`<span>${icon('gun')}${gunLv}</span>`:'')
+    +(huts.length?`<span>${icon('hut')}${Math.round(hutSum())}/${hutCap()}</span><span data-s="hut" data-w="earth">${icon('earth')}${hutStore.earth.toFixed(1)}</span><span data-s="hut" data-w="stone">${icon('stone')}${hutStore.stone.toFixed(1)}</span><span data-s="hut" data-w="silt">${icon('silt')}${hutStore.silt.toFixed(1)}</span><span data-s="hut" data-w="metal">${icon('metal')}${hutStore.metal.toFixed(1)}</span>`+(hutStore.clay?`<span data-s="hut" data-w="clay">${icon('clay')}${hutStore.clay.toFixed(1)}</span>`:'')+(hutStore.brick?`<span data-s="hut" data-w="brick">${icon('brick')}${Math.floor(hutStore.brick)}</span>`:'')+(hutStore.wood?`<span data-s="hut" data-w="wood">${icon('wood')}${Math.floor(hutStore.wood)}</span>`:'')+(hutStore.shell?`<span data-s="hut" data-w="shell">${icon('shell')}${hutStore.shell}</span>`:'')+EXTRA.map(k=>hutStore[k]?`<span data-s="hut" data-w="${k}">${icon(k)}${+hutStore[k].toFixed(1)}</span>`:'').join('')+`<span>${icon('drop')}${Math.floor(hutWater)}</span>`:'')
+    +(fac?`<span>${icon('barn')}${icon('factory')}${Math.round(facSum())}/${facCap()}</span>`+MATS.map(k=>facStore[k]>=.05?`<span data-s="fac" data-w="${k}">${icon(k)}${+facStore[k].toFixed(1)}</span>`:'').join(''):'');
   $('found').innerHTML=[0,1,2].map(t=>`<span data-a="${t}" data-w="a${t}" style="cursor:pointer">${typeIcon(t)}${found[t]}</span>`).join('')
     +`<span data-a="3" data-w="a3" style="cursor:pointer">${typeIcon(3)}${found[3]}</span>`
     +`<span data-a="4" style="cursor:pointer">${typeIcon(4)}${found[4]}</span>`
@@ -1215,6 +1244,7 @@ const SPELLS=[
   {id:'shut',i:'hutS',n:'Каменная избушка',art:{},mat:{brick:12,stone:2},sk:{},hand:true,t:'Из кирпича, своими руками. Хранит 80, отдых сильнее, вода внутри.'},
   {id:'smelter',i:'smelt',n:'Плавильня',art:{},mat:{brick:10,stone:4,clay:2},sk:{},hand:true,wing:'sm',t:'Помещение завода за дверью зала (прямо). Руда → медь и железо, железо → сталь. Мехи раздувают жар. Снаружи — ещё одна труба сзади.'},
   {id:'chem',i:'chem',n:'Химзавод',art:{},mat:{brick:8,copper:2,iron:1,clay:2},sk:{},hand:true,wing:'ch',t:'Помещение завода за дверью зала (направо). Белая трона → сода; водоросли + вода → сода и йод. Жар держать ровно. Снаружи — труба справа.'},
+  {id:'electro',i:'el',n:'Электростанция',art:{},mat:{brick:8,copper:2,iron:2},sk:{},hand:true,wing:'el',t:'Помещение завода за дверью зала (сзади справа). Вольтов столб: пары кружков медь + железо, между ними ткань в солёной воде — идёт ток. Ток → провод, магнит, мотор.'},
   {id:'rb2',i:'robot',n:'Робот: железо',art:{},mat:{iron:4},sk:{tech:20},hand:true,robotLv:2,t:'Технарь: корпус из железа. Укусы на 40 % слабее, бьёт сильнее, запас сил 130.'},
   {id:'rb3',i:'robot',n:'Робот: сталь',art:{},mat:{steel:4,copper:2},sk:{tech:40},hand:true,robotLv:3,t:'Технарь: сталь и медные провода. Укусы на 70 % слабее, запас сил 170. Титан — позже (метеорит).'},
   {id:'plantGem',i:'chupa',n:'Посадить чупа-чупс',art:{},seeds:1,mat:{},sk:{},hand:true,t:'Семечко чупа-чупса: медленно поднимается новый «чупа-чупс». Не ближе 8 м к другому.'},
@@ -1380,8 +1410,9 @@ function killMonster(i){ const m=monsters[i]; world.remove(m.g);
   toast(msg,3000); monsters.splice(i,1); drawHud(); }
 const nearKilnW=()=>kilns.some(k=>k.dir.distanceTo(pDir)*R<HUT_R);   // кирпич лежит у печи, рядом (15 м) его можно брать
 const nearSmW=()=>smelters.some(k=>k.dir.distanceTo(pDir)*R<HUT_R);   // металл лежит у плавильни
-const nearChW=()=>chems.some(k=>k.dir.distanceTo(pDir)*R<HUT_R);     // сода и йод лежат у химзавода
-const avail=k=>mat[k]+(nearHut()?hutStore[k]:0)+(nearFac()?facStore[k]:0)+(k==='brick'&&nearKilnW()?kilnStore:0)+(smStore[k]!==undefined&&nearSmW()?smStore[k]:0)+(chStore[k]!==undefined&&nearChW()?chStore[k]:0);
+const nearChW=()=>chems.some(k=>k.dir.distanceTo(pDir)*R<HUT_R);
+const nearElW=()=>!!(fac&&fac.has.el)&&(inRoom==='el'||fac.dir.distanceTo(pDir)*R<HUT_R);   // провод, магниты, моторы лежат у электростанции     // сода и йод лежат у химзавода
+const avail=k=>mat[k]+(nearHut()?hutStore[k]:0)+(nearFac()?facStore[k]:0)+(k==='brick'&&nearKilnW()?kilnStore:0)+(smStore[k]!==undefined&&nearSmW()?smStore[k]:0)+(chStore[k]!==undefined&&nearChW()?chStore[k]:0)+(elStore[k]!==undefined&&nearElW()?elStore[k]:0);
 function spDone(sp){ return (typeof sp.craft==='number' && owned.includes(sp.craft)) || (sp.room && rooms[sp.room]) || (sp.wing && fac && fac.has[sp.wing]) || (sp.id==='shed' && !!fac) || (sp.id==='barnUp' && barnLv>=BARN_CAP.length-1) || (sp.id==='shedUp' && facLv>=FAC_CAPS.length-1); }
 const atBench=()=>inRoom==='work'||inRoom==='hall';
 function canCast(sp){ if(sp.need && gunLv!==sp.need) return false; if(spDone(sp)) return false;
@@ -1408,6 +1439,8 @@ function drawBlue(){   // как делается: что положить → �
   const H=w=>!!(fac&&fac.has[w]); let h=row(H('kiln'),'kiln',{clay:KILN.clay,wood:1},{brick:KILN.out},KILN.min+'–'+KILN.max+'°');
   for(const r of Object.values(SMR)) h+=row(H('sm'),'smelt',r.inp,r.out,r.min+'–'+r.max+'°');
   for(const r of Object.values(CHR)) h+=row(H('ch'),'chem',r.inp,Object.assign({},r.out,r.bonus||{}),r.min+'–'+r.max+'°');
+  const erow=(inp,out,t)=>`<div class="bpRow ${H('el')?'':'lock'}"><span class="bpIn">${io(inp)}</span><span class="bpF">${icon('el')}</span><span class="eq">→</span><span class="bpOut">${io(out)}</span><span class="bpT">${t}</span>${H('el')?'':icon('lock')}</div>`;
+  h+=erow(EL_PAIR,{volta:1},'+1')+erow(ELR.wire.inp,ELR.wire.out,'')+erow(ELR.magnet.inp,ELR.magnet.out,'⚡'+EL_MAG)+erow(ELR.motor.inp,ELR.motor.out,'');
   $('bpList').innerHTML=`<div style="font-size:20px">${icon('factory')} ${icon('book')}</div>`+h; }
 $('bpClose').onclick=()=>show('bpPanel',false);
 $('bookBtn').onclick=()=>{ drawSpells(); show('spPanel',true); };
@@ -1427,7 +1460,7 @@ function craftSpell(sp){ payAll(sp);
   owned.push(sp.craft); if(sp.craft===1) gunLv=Math.max(gunLv,1); add(sp.craft===3?'magic':sp.craft===4?'seek':'tech',3); add('exp',1);
   setTool(sp.craft,true); toast(icon(sp.i)+' ✓ · ◎',3500); drawHud(); }
 function payAll(sp){ for(const [t,n] of Object.entries(sp.art)) found[t]-=n; for(const [k,n] of Object.entries(sp.mat)) payFrom(k,n); if(sp.parts) parts-=sp.parts; if(sp.seeds) seeds-=sp.seeds; if(sp.bseeds) bseeds-=sp.bseeds; if(sp.gems) gems-=sp.gems; }
-function payFrom(k,n){ if(chStore[k]!==undefined&&nearChW()){ const fc=Math.min(chStore[k],n); chStore[k]-=fc; n-=fc; } if(k==='brick'&&nearKilnW()){ const fk=Math.min(kilnStore,n); kilnStore-=fk; n-=fk; } if(smStore[k]!==undefined&&nearSmW()){ const fs=Math.min(smStore[k],n); smStore[k]-=fs; n-=fs; } if(nearFac()){ const ff=Math.min(facStore[k],n); facStore[k]-=ff; n-=ff; } const fromHut=nearHut()?Math.min(hutStore[k],n):0; hutStore[k]-=fromHut; mat[k]-=n-fromHut; }
+function payFrom(k,n){ if(elStore[k]!==undefined&&nearElW()){ const fe=Math.min(elStore[k],n); elStore[k]-=fe; n-=fe; } if(chStore[k]!==undefined&&nearChW()){ const fc=Math.min(chStore[k],n); chStore[k]-=fc; n-=fc; } if(k==='brick'&&nearKilnW()){ const fk=Math.min(kilnStore,n); kilnStore-=fk; n-=fk; } if(smStore[k]!==undefined&&nearSmW()){ const fs=Math.min(smStore[k],n); smStore[k]-=fs; n-=fs; } if(nearFac()){ const ff=Math.min(facStore[k],n); facStore[k]-=ff; n-=ff; } const fromHut=nearHut()?Math.min(hutStore[k],n):0; hutStore[k]-=fromHut; mat[k]-=n-fromHut; }
 const GHOST_SZ={hut:[3,2.6,3],shut:[3.6,2.8,3.4],shed:[10,3,10],spring:[1.6,.4,1.6],baobab:[2,4,2],plantGem:[1,1.2,1]};
 const ghostMat=new THREE.MeshBasicMaterial({color:'#5fff8a',transparent:true,opacity:.35,depthWrite:false});
 const ghost=new THREE.Group(); ghost.visible=false; scene.add(ghost);
@@ -1506,14 +1539,15 @@ function buildFactory(dir){ const to=pDir.clone().sub(dir); to.addScaledVector(d
   facDoors(); }
 function addWing(w){ if(!fac||fac.has[w]) return; fac.has[w]=true;   // печь, плавильня, химзавод — помещения за дверью, снаружи их не видно; сам сарай чуть больше и с трубой
   if(w==='kiln'){ buildKiln(fac.dir); kilns[kilns.length-1].g.visible=false; fac.hall.material.map=fac.brick; fac.hall.material.needsUpdate=true; }
-  else if(w==='sm'){ buildSmelter(fac.dir); smelters[smelters.length-1].g.visible=false; } else { buildChem(fac.dir); chems[chems.length-1].g.visible=false; }
+  else if(w==='sm'){ buildSmelter(fac.dir); smelters[smelters.length-1].g.visible=false; } else if(w==='ch'){ buildChem(fac.dir); chems[chems.length-1].g.visible=false; }
   facDecor(); facDoors(); }
-function facDecor(){ if(!fac) return; if(fac.decor) fac.g.remove(fac.decor); const d=new THREE.Group(); fac.decor=d; fac.g.add(d); const n=['kiln','sm','ch'].filter(w=>fac.has[w]).length;
+function facDecor(){ if(!fac) return; if(fac.decor) fac.g.remove(fac.decor); const d=new THREE.Group(); fac.decor=d; fac.g.add(d); const n=['kiln','sm','ch','el'].filter(w=>fac.has[w]).length;
   fac.sc=1+.07*n; fac.g.scale.setScalar(fac.sc);
   const pipe=(x,z,c,h)=>{ const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,h,10),new THREE.MeshBasicMaterial({color:c})); p.position.set(x,3.1+h/2,z); d.add(p); const top=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.12,10),new THREE.MeshBasicMaterial({color:'#2a2420'})); top.position.set(x,3.1+h,z); d.add(top); };
   if(fac.has.kiln) pipe(-1.2,.3,'#a0563a',1.4);   /* печь — слева */
   if(fac.has.sm) pipe(0,-1.2,'#6a6a78',1.9);      /* плавильня — сзади */
-  if(fac.has.ch) pipe(1.2,.3,'#3e8a6a',1.2); }    /* химзавод — справа */
+  if(fac.has.ch) pipe(1.2,.3,'#3e8a6a',1.2);
+  if(fac.has.el){ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.6,6),new THREE.MeshBasicMaterial({color:'#c27a3e'})); rod.position.set(1.2,3.9,-1.2); d.add(rod); const ball=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:'#9ffcff'})); ball.position.set(1.2,4.75,-1.2); d.add(ball); fac.elBall=ball; } }   /* электростанция — медная мачта сзади справа */    /* химзавод — справа */
 function facDoors(){ if(!fac) return; (fac.doors||[]).forEach(d=>world.remove(d.g)); fac.doors=[];
   const mk=(key,center,out,r)=>{ const dd=center.clone().addScaledVector(out,r/R).normalize(), g=new THREE.Group();
     const fr=new THREE.Mesh(new THREE.PlaneGeometry(1.3,2.3),new THREE.MeshBasicMaterial({color:'#1e4a5a',side:THREE.DoubleSide})), gl=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.1),new THREE.MeshBasicMaterial({color:'#8ff0ff',transparent:true,opacity:.55,side:THREE.DoubleSide}));
@@ -2099,6 +2133,34 @@ function smStep(dt){ facStep(FAC.sm,dt); facStep(FAC.ch,dt);
   if(sm.puff>0) sm.puff-=dt;
   for(const k of chems){ const f=Math.max(0,Math.min(1,(ch.T-60)/600)); k.mouth.material.color.setRGB(.16+.84*f,.1+.5*f*f,.08+.1*f); k.top.material.color.setRGB(.6+.4*f,.69+.31*f,.75+.25*f); k.heap.scale.setScalar(.4+Math.min(1.2,chStore.soda*.15)); }
   if($('smPanel').classList.contains('show')) drawSm(); }
+// ---------- электростанция: вольтов столб, провод, магнит, мотор; награда — электрокар ----------
+const haveAll=o=>Object.entries(o).every(([k,n])=>haveIn(k,n)), needTxt=o=>Object.entries(o).map(([k,n])=>inIcon(k)+' '+haveN(k)+'/'+n).join(' ');
+let elDrawT=0;
+function drawEl(){ $('elTitle').innerHTML=icon('el')+' Электростанция';
+  $('elV').innerHTML=icon('volta')+' '+elSt.pairs+' × 0,8 В = '+(elSt.pairs*.8).toFixed(1).replace('.',',')+' В';
+  $('elCharge').style.width=Math.round(elSt.charge)+'%';
+  $('elPair').innerHTML=needTxt(EL_PAIR)+' → '+icon('volta')+' +1'; $('elPair').disabled=elSt.pairs>=EL_MAX||!haveAll(EL_PAIR);
+  $('elFill').innerHTML=inIcon('water')+' '+availW()+'/1 → '+icon('el')+' 100%'; $('elFill').disabled=elSt.pairs<1||elSt.charge>=99||availW()<1;
+  $('elRec').innerHTML=Object.entries(ELR).map(([k,r])=>{ const cur=r.cur?(elSt.pairs>=EL_MAG&&elSt.charge>=r.cur):true, ok=haveAll(r.inp)&&cur;
+    return `<button data-el="${k}" ${ok?'':'disabled'} style="min-height:56px">${needTxt(r.inp)}${r.cur?' '+icon('el')+(elSt.pairs>=EL_MAG?'':' '+elSt.pairs+'/'+EL_MAG):''} → ${Object.entries(r.out).map(([o,n])=>icon(o)+' '+n).join(' ')} · ${icon('el')}${icon(k)} ${elStore[k]}</button>`; }).join(''); }
+$('elClose').onclick=()=>show('elPanel',false);
+$('elPair').onclick=()=>{ if(elSt.pairs>=EL_MAX||!haveAll(EL_PAIR)) return; for(const [k,n] of Object.entries(EL_PAIR)) payIn(k,n); elSt.pairs++; elSt.charge=100; add('tech',2); add('exp',1); toast(icon('volta')+' '+elSt.pairs+' · '+(elSt.pairs*.8).toFixed(1).replace('.',',')+' В ✓',2000); drawEl(); drawHud(); if(inRoom==='el') buildRoomView('el'); };
+$('elFill').onclick=()=>{ if(elSt.pairs<1||availW()<1) return; payIn('water',1); elSt.charge=100; toast(icon('drop')+' → '+icon('el')+' 100%',1500); drawEl(); drawHud(); if(inRoom==='el') buildRoomView('el'); };
+$('elRec').onclick=e=>{ const k=e.target.closest('button')?.dataset.el; if(!k) return; const r=ELR[k];
+  if(!haveAll(r.inp)) return; if(r.cur && !(elSt.pairs>=EL_MAG && elSt.charge>=r.cur)){ toast(icon('el')+' '+elSt.pairs+'/'+EL_MAG,1500); return; }
+  for(const [a,n] of Object.entries(r.inp)) payIn(a,n); if(r.cur) elSt.charge-=r.cur;
+  let msg=''; for(const [o,n] of Object.entries(r.out)){ elStore[o]+=n; msg+=icon(o)+' +'+n+' '; } add('tech',3); add('exp',2); toast(msg+'✓',2500);
+  if(k==='motor' && !elCar){ elCar=true; setTimeout(()=>toast(icon('motor')+' → '+icon('car')+' ✓',4000),1200); drawCarB(); }
+  drawEl(); drawHud(); };
+function elStep(dt){ if(elSt.pairs>0 && elSt.charge>0) elSt.charge=Math.max(0,elSt.charge-dt*100/1200);   // ткань высыхает за ~20 минут
+  if(fac && fac.elBall) fac.elBall.material.color.set(elSt.charge>0?'#9ffcff':'#4a5060');
+  elDrawT+=dt; if(elDrawT>.4){ elDrawT=0; if($('elPanel').classList.contains('show')) drawEl(); } }
+const carMesh=(()=>{ const g=new THREE.Group(), body=new THREE.Mesh(new THREE.BoxGeometry(1.1,.3,1.7),new THREE.MeshBasicMaterial({color:'#c8962e'})); body.position.y=.28; g.add(body);
+  const wg=new THREE.CylinderGeometry(.22,.22,.14,12), wm=new THREE.MeshBasicMaterial({color:'#222'}); for(const [x,z] of [[-.6,.6],[.6,.6],[-.6,-.6],[.6,-.6]]){ const w=new THREE.Mesh(wg,wm); w.rotation.z=Math.PI/2; w.position.set(x,.22,z); g.add(w); }
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:'#9ffcff'})); lamp.position.set(0,.32,.88); g.add(lamp); g.visible=false; hero.add(g); return g; })();
+function drawCarB(){ const b=$('carB'); b.style.display=elCar?'':'none'; b.innerHTML=icon('car'); b.classList.toggle('on',carOn); carMesh.visible=carOn; }
+$('carB').onclick=()=>{ if(!elCar) return; carOn=!carOn; drawCarB(); toast(icon('car')+(carOn?' ✓':' ✕'),900); };
+setTimeout(drawCarB,0);
 // ---------- водоросли: растут на мелководье, светятся; подплыви — сорвёшь (для соды и йода) ----------
 const weeds=[]; const weedGeo=new THREE.ConeGeometry(.08,1,5); weedGeo.translate(0,.5,0);
 const weedMat=new THREE.MeshBasicMaterial({color:'#6ad07a',transparent:true,opacity:.85});
@@ -2223,16 +2285,16 @@ document.querySelectorAll('.panel').forEach(pn=>{ if(pn.id==='deadPanel') return
   const c=pn.querySelector('.card'); if(c){ const x=document.createElement('button'); x.className='xClose'; x.setAttribute('aria-label','Закрыть'); x.textContent='✕'; x.onclick=()=>pn.classList.remove('show'); c.prepend(x); } });
 // ---------- комнаты-порталы: дверь ведёт в комнату; внутри больше, чем снаружи ----------
 let inRoom=null, roomFrom=null; const roomStack=[]; const roomPos={}; let roomDims={W:9,D:9}, mvDrag=null;   // мебель двигается: держи и тащи по полу
-const ROOM={home:{c:'#3d3168',f:'#2a2244',doors:{L:'bath',B:'work',R:'barn'}}, barn:{c:'#5a4630',f:'#3a2c1e',doors:{B:'home'}}, shed:{c:'#5a4630',f:'#3a2c1e',doors:{B:'hall',R:'barn'}}, hall:{c:'#4e4438',f:'#2e2820',doors:{L:'kiln',B:'sm',R:'ch'}}, work:{c:'#4a3a2a',f:'#30261c',doors:{B:'back'}},
-  bath:{c:'#4a3036',f:'#2e1e22',doors:{B:'back'}}, kiln:{c:'#5a3226',f:'#2e1a14',doors:{L:'hall',R:'barn'}}, sm:{c:'#4a3440',f:'#2a1e26',doors:{L:'hall',R:'barn'}}, ch:{c:'#3a4a48',f:'#1e2a28',doors:{L:'hall',R:'barn'}}};
-const ROOM_I={home:'hut',barn:'barn',shed:'barn',hall:'factory',work:'work',bath:'bath',kiln:'kiln',sm:'smelt',ch:'chem',back:'door'};
+const ROOM={home:{c:'#3d3168',f:'#2a2244',doors:{L:'bath',B:'work',R:'barn'}}, barn:{c:'#5a4630',f:'#3a2c1e',doors:{B:'home'}}, shed:{c:'#5a4630',f:'#3a2c1e',doors:{B:'hall',R:'barn'}}, hall:{c:'#4e4438',f:'#2e2820',doors:{L:'kiln',B:'sm',R:'ch',BR:'el'}}, work:{c:'#4a3a2a',f:'#30261c',doors:{B:'back'}},
+  bath:{c:'#4a3036',f:'#2e1e22',doors:{B:'back'}}, kiln:{c:'#5a3226',f:'#2e1a14',doors:{L:'hall',R:'barn'}}, sm:{c:'#4a3440',f:'#2a1e26',doors:{L:'hall',R:'barn'}}, ch:{c:'#3a4a48',f:'#1e2a28',doors:{L:'hall',R:'barn'}}, el:{c:'#2e3a5a',f:'#1a2236',doors:{L:'hall',R:'barn'}}};
+const ROOM_I={home:'hut',barn:'barn',shed:'barn',hall:'factory',work:'work',bath:'bath',kiln:'kiln',sm:'smelt',ch:'chem',el:'el',back:'door'};
 const roomScene=new THREE.Scene(); roomScene.background=new THREE.Color('#140f26');
 const roomCam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,100); roomCam.position.set(0,1.75,4.6); roomCam.lookAt(0,1.3,-1);
 let roomG=null; const roomClickables=[], roomAnim=[]; const texCache={};
 function iconTex(name,col){ const key=name+col; if(texCache[key]) return texCache[key]; const c=document.createElement('canvas'); c.width=c.height=128; const t=new THREE.CanvasTexture(c); texCache[key]=t;
   const img=new Image(); img.onload=()=>{ const g=c.getContext('2d'); g.drawImage(img,14,14,100,100); t.needsUpdate=true; };
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[name]||''}</svg>`); return t; }
-const roomOpen=k=>k==='hall'?!!(fac&&fac.has.kiln):k==='back'||k==='home'||k==='shed'||(k==='work'&&inRoom!=='home')?true:['kiln','sm','ch'].includes(k)?!!(fac&&fac.has[k]):!!rooms[k];   // цех у завода есть всегда; у дома мастерская — пристройка
+const roomOpen=k=>k==='hall'?!!(fac&&fac.has.kiln):k==='back'||k==='home'||k==='shed'||(k==='work'&&inRoom!=='home')?true:['kiln','sm','ch','el'].includes(k)?!!(fac&&fac.has[k]):!!rooms[k];   // цех у завода есть всегда; у дома мастерская — пристройка
 function buildRoomView(key){ if(roomG){ roomScene.remove(roomG); } roomG=new THREE.Group(); roomScene.add(roomG); roomClickables.length=0; roomAnim.length=0;
   const R0=ROOM[key], W=9, H=3.4, D=key==='barn'?6+4*Math.max(1,barnLv):key==='shed'?6+4*Math.max(1,facLv):9, /* амбар — коридор: каждая ступень длиннее */ wallM=new THREE.MeshBasicMaterial({color:R0.c,side:THREE.DoubleSide}), floorM=new THREE.MeshBasicMaterial({color:R0.f});
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),floorM); fl.rotation.x=-Math.PI/2; roomG.add(fl);
@@ -2276,10 +2338,16 @@ function buildRoomView(key){ if(roomG){ roomScene.remove(roomG); } roomG=new THR
     const sm=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:iconTex('hammer','#ffd24d'),transparent:true})); sm.position.set(-2.2,1.6,-2.6); obj.add(sm); roomAnim.push({o:sm,k:'bob'}); obj.userData.act='work'; }
   else if(key==='bath'){ obj.add(box(1.6,1.2,1.6,'#5a3a30',-1.5,.6,-2.5),box(3,.3,1,'#8a6a4a',1.3,.5,-2.8));
     for(let i=0;i<14;i++){ const st=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.35})); st.position.set(-1.5+(Math.random()-.5)*.8,1.3,-2.5+(Math.random()-.5)*.8); st.userData.ph=Math.random(); obj.add(st); roomAnim.push({o:st,k:'steam'}); } }
+  else if(key==='el'){   /* вольтов столб на столе: кружки медь/железо, сколько пар — столько этажей; искра — пока есть заряд */
+    obj.add(box(2.6,.12,1.4,'#6a5040',0,.9,-2.6),box(.12,.9,.12,'#4a3a2a',-1.1,.45,-2.1),box(.12,.9,.12,'#4a3a2a',1.1,.45,-2.1),box(.12,.9,.12,'#4a3a2a',-1.1,.45,-3.1),box(.12,.9,.12,'#4a3a2a',1.1,.45,-3.1));
+    const n=Math.max(1,elSt.pairs); for(let i=0;i<n*2;i++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.07,18),new THREE.MeshBasicMaterial({color:i%2?'#8a8a96':'#c27a3e'})); c.position.set(0,1.0+i*.085,-2.6); if(elSt.pairs===0) c.material.color.multiplyScalar(.35); obj.add(c); }
+    const top=1.0+n*.17, wireM=new THREE.MeshBasicMaterial({color:'#c27a3e'}); for(const sx of [-1,1]){ const w=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,top-.95,6),wireM); w.position.set(sx*.45,(top+.95)/2,-2.6); obj.add(w); }
+    const sp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:'#9ffcff',transparent:true,opacity:elSt.charge>0?.9:.15})); sp.position.set(0,top+.25,-2.6); obj.add(sp); if(elSt.charge>0) roomAnim.push({o:sp.material,k:'glowM'});
+    obj.userData.act='el'; }
   else { const fur=key==='kiln'?new THREE.Mesh(new THREE.SphereGeometry(1.4,18,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:'#a0563a'})):key==='sm'?new THREE.Mesh(new THREE.CylinderGeometry(.9,1.3,3,14),new THREE.MeshBasicMaterial({color:'#8a4a3a'})):new THREE.Mesh(new THREE.CylinderGeometry(.9,.7,.9,16),new THREE.MeshBasicMaterial({color:'#c27a3e'}));
     fur.position.set(0,key==='sm'?1.5:key==='ch'?1.2:0,-2.6); if(key==='ch'){ obj.add(box(2.4,.8,2,'#7a4a3a',0,.4,-2.6)); const lab=new THREE.Group(), s=standee('lab',2.3); if(s) lab.add(s); lab.position.set(-2.6,0,-3.1); lab.userData={act:'none',mv:'lab'}; roomG.add(lab); roomClickables.push(lab); }
     const mouth=new THREE.Mesh(new THREE.CircleGeometry(.5,16,0,Math.PI),new THREE.MeshBasicMaterial({color:'#ff8a3a'})); mouth.position.set(0,.05,-1.25); obj.add(fur,mouth); roomAnim.push({o:mouth,k:'fire'}); obj.userData.act=key; }
-  const MV={home:'table',work:'bench',bath:'bath',kiln:'fur',sm:'fur',ch:'fur',hall:'bp'}; if(MV[key]){ obj.userData.mv=MV[key]; if(!obj.userData.act) obj.userData.act='none'; }
+  const MV={home:'table',work:'bench',bath:'bath',kiln:'fur',sm:'fur',ch:'fur',el:'fur',hall:'bp'}; if(MV[key]){ obj.userData.mv=MV[key]; if(!obj.userData.act) obj.userData.act='none'; }
   roomG.add(obj); if(obj.userData.act) roomClickables.push(obj);
   { const RP=roomPos[key]||{}; for(const c of roomClickables){ const mv=c.userData.mv; if(mv && RP[mv]){ c.position.x=RP[mv][0]; c.position.z=RP[mv][1]; } } roomDims={W,D}; }   // мебель стоит там, куда её передвинули
   $('roomBar').innerHTML=`<button id="roomOut" aria-label="Выход">${icon('door')}${icon('down')}</button><span class="roomIc">${icon(ROOM_I[key])}</span>`; $('roomOut').onclick=exitRoom; }
@@ -2287,17 +2355,18 @@ function enterRoom(key,from){ setTimeout(updHutLights,0); if(!inRoom){ roomFrom=
   else roomStack.push(inRoom);
   inRoom=key; buildRoomView(key); show('roomBar',true); }
 function goDoor(to){ if(to==='back'){ if(!roomStack.length && !(roomFrom&&roomFrom.g)){ exitRoom(); return; } const prev=roomStack.pop()||'home'; inRoom=prev; buildRoomView(prev); return; } enterRoom(to,null); }
-function exitRoom(){ if(!inRoom) return; const f=roomFrom; inRoom=null; setTimeout(updHutLights,0); roomStack.length=0; show('roomBar',false); show('wheelInfo',false); show('kilnPanel',false); show('smPanel',false); show('bpPanel',false);
+function exitRoom(){ if(!inRoom) return; const f=roomFrom; inRoom=null; setTimeout(updHutLights,0); roomStack.length=0; show('roomBar',false); show('wheelInfo',false); show('kilnPanel',false); show('smPanel',false); show('elPanel',false); show('bpPanel',false);
   if(f){ const out=f.out||(f.g?f.dir.clone().addScaledVector(hutAxes(f).front,(1.45*(f.sc||1)+.9)/R).normalize():f.dir); pDir.copy(out); hAbs=Math.max(height(pDir),0); if(f.g){ const ax=hutAxes(f); fwd.copy(ax.front); camFwd.copy(ax.left); } }   // камера сбоку вдоль стены — не внутри дома
   lastAutoIn=performance.now(); }
 function showCard(sp){ if(!sp) return; if(spDone(sp)){ toast(icon(sp.i)+' ✓',1200); return; } $('wheelInfo').innerHTML=`<b>${icon(sp.i)} ${sp.n}</b><div class="need">${needHtml(sp)}</div><div style="opacity:.8">${sp.t}</div><div style="margin-top:8px"><button data-craft="${sp.id}" ${canCast(sp)?'':'disabled'}>${icon(sp.i)} ✓</button></div>`; show('wheelInfo',true); }
 function roomAct(a){ if(a==='none') return; if(a==='water'){ drinkFlask(); return; }
-  if(a==='barn'){ if(packSum()<=0){ showCard(SPELLS.find(s=>s.id==='barnUp')); return; } if(unloadPack()>0){ toast(icon('pack')+' → '+icon('barn')+' ✓',1500); drawHud(); buildRoomView(inRoom); } else fullToast(); return; }
-  if(a==='shed'){ if(packSum()<=0){ showCard(SPELLS.find(s=>s.id==='shedUp')); return; } if(unloadPack(true)>0){ toast(icon('pack')+' → '+icon('barn')+' ✓',1500); drawHud(); buildRoomView(inRoom); } else { toast(icon('barn')+' ✕ '+Math.round(facSum())+'/'+facCap(),2000); showCard(SPELLS.find(s=>s.id==='shedUp')); } return; }
+  if(a==='barn'){ if(packSum()<=0){ showCard(SPELLS.find(s=>s.id==='barnUp')); return; } if(unloadPack(false,true)>0){ toast(icon('pack')+' → '+icon('barn')+' ✓',1500); drawHud(); buildRoomView(inRoom); } else fullToast(); return; }
+  if(a==='shed'){ if(packSum()<=0){ showCard(SPELLS.find(s=>s.id==='shedUp')); return; } if(unloadPack(true,true)>0){ toast(icon('pack')+' → '+icon('barn')+' ✓',1500); drawHud(); buildRoomView(inRoom); } else { toast(icon('barn')+' ✕ '+Math.round(facSum())+'/'+facCap(),2000); showCard(SPELLS.find(s=>s.id==='shedUp')); } return; }
   if(a==='hall'||a==='blue'){ drawBlue(); show('bpPanel',true); return; }
   if(a==='work'){ wheelMode='weap'; openWheel(true); return; }
   if(a==='kiln'){ drawKiln(); show('kilnPanel',true); return; }
-  if(a==='sm'||a==='ch'){ curF=a; smRecKey=''; drawSm(); show('smPanel',true); return; } }
+  if(a==='sm'||a==='ch'){ curF=a; smRecKey=''; drawSm(); show('smPanel',true); return; }
+  if(a==='el'){ drawEl(); show('elPanel',true); return; } }
 const rRay=new THREE.Raycaster(), rNdc=new THREE.Vector2();
 function roomClick(x,y){ rNdc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1); rRay.setFromCamera(rNdc,roomCam); const hit=rRay.intersectObjects(roomClickables,true)[0]; if(!hit) return;
   let o=hit.object; while(o && o.userData.door===undefined && !o.userData.act && !o.userData.parentDoor) o=o.parent; if(!o) return; if(o.userData.parentDoor) o=o.userData.parentDoor;
@@ -2383,6 +2452,14 @@ function collect(hit){
   else { add(['tech','magic','exp'][hit.type],5); toast(typeIcon(hit.type)+' '+icon(['tech','magic','exp'][hit.type])+' +5 %'); recolorNear(hit.zDir); }
   if(hit.type!==7) life=Math.min(maxLife(),life+5); drawHud();
 }
+// подсказка поиска на воде: яма у берега сразу ниже нуля — дно под водой, поэтому «ближе» показываем чуть светлым кругом на воде над ямой
+const wMarks=[], wMarkGeo=new THREE.CircleGeometry(1,32), W_MARK=10;
+function waterMark(dir,state,r){ const c=HINT[state]; if(!c) return;
+  const m=new THREE.Mesh(wMarkGeo,new THREE.MeshBasicMaterial({color:new THREE.Color(c[0],c[1],c[2]),transparent:true,opacity:.3,depthWrite:false}));
+  m.scale.setScalar(r); m.renderOrder=3; m.quaternion.setFromUnitVectors(new V3(0,0,1),dir); world.add(m); wMarks.push({m,dir:dir.clone(),t:0}); }
+function updWaterMarks(dt){ for(let i=wMarks.length-1;i>=0;i--){ const w=wMarks[i]; w.t+=dt;
+    w.m.position.copy(w.dir).multiplyScalar(R-.05+waterLvl+.04); w.m.material.opacity=.3*Math.min(1,(W_MARK-w.t)/3);   // спокойно гаснет за последние 3 с, без мигания
+    if(w.t>=W_MARK){ world.remove(w.m); w.m.material.dispose(); wMarks.splice(i,1); } } }
 function dig(spot){
   const hS=height(spot), wet=hS<0;
   if(wet && hS<DEEP){ // глубоко — копать можно только с самого дна
@@ -2439,6 +2516,7 @@ function dig(spot){
   let state='first';
   if(hit && best<ZONE+2){ hit.miss++; if(hit.lastDist!=null) state=best<hit.lastDist?'closer':'farther'; hit.lastDist=best; if(hole) hole.art=hit; }
   if(hole){ hole.hint=state; patchDirty=true; }
+  if(state==='closer'){ const bot=wet?-1:heightNoHoles(spot)-depression(spot); if(wet||bot<waterLvl+.05) waterMark(spot,state,holeR); }   // на воде — только чуть светлое «ближе», тёмного нет
   const hint={first:'',closer:' · ◯ ↗',farther:' · ● ↘'}[state];
   toast(rootMsg||icon(kind)+' +'+dd.toFixed(2)+(n>=3?' · ✕':'')+hint,rootMsg?2500:undefined);
   drawHud();
@@ -2513,6 +2591,7 @@ function frame(){
   const flying=canFly() && keys.Space && !grounded;
   const running=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joyX,joyY)>.92)&&mv>0&&grounded&&!inWater;   // на телефоне: джойстик до упора — бег
   let speed=(running?9*(1+skill.run/200):4.5);
+  if(carOn && grounded && !inWater) speed*=1.8;   // электрокар — награда за первый мотор
   if(inWater && !deep) speed*=Math.min(1.5,Math.max(.35,1+hHere*.35));   // по реке быстрее, но не больше +50 %
   if(deep) speed*=canSwim()?(.5+.6*skill.swim/100):.4;
   if(!grounded && alt>.3) speed*=1+.8*Math.min(1,alt/2)*(canFly()?1:0);     // в полёте быстрее
@@ -2581,8 +2660,8 @@ function frame(){
     if(dd<3 && so.armed && !dead){ const g=Math.min(MAX-life,life*.1); life+=g; so.armed=false; so.t=time; toast(icon('glowW')+' '+icon('life')+' +'+g.toFixed(1)); }
     if(!so.armed && dd>15 && time-so.t>60) so.armed=true; }
   // у избушки рюкзак сам разгружается
-  if(packSum()>0 && nearHut()){ if(unloadPack()>0){ toast(icon('pack')+' → '+icon('hut')); drawHud(); } else if(valInPack() && time-fullT>8){ fullT=time; fullToast(); } }
-  else if(packSum()>0 && nearFac() && valInPack()){ if(unloadPack(true)>0){ toast(icon('pack')+' → '+icon('barn')); drawHud(); } }   // у сарая завода рюкзак разгружается на его полки
+  if(packSum()>0 && nearHut()){ if(unloadPack()>0){ toast(icon('pack')+' → '+icon('hut')); drawHud(); } else if(valInPack('hut') && time-fullT>8){ fullT=time; fullToast(); } }
+  else if(packSum()>0 && nearFac() && valInPack('fac')){ if(unloadPack(true)>0){ toast(icon('pack')+' → '+icon('barn')); drawHud(); } }   // у сарая завода рюкзак разгружается на его полки
   if(geyserSafe>time) fallDmg=0;
   if(inRoom==='bath' && !dead && life<MAX){ life=Math.min(MAX,life+MAX*.04*dt); st='bath'; tr='▲▲'; }   // баня: втрое быстрее   // после гейзера струя мягко опускает
   if(!dead && grounded && !inWater && depression(pDir)>1){ if(life<MAX) life=Math.min(MAX,life+MAX*.012*dt); add('magic',.02*dt); add('intu',.01*dt);
@@ -2614,6 +2693,7 @@ function frame(){
     if(f<=0){ holes.splice(i,1); patchDirty=true; grassDirty=true; }
     else h.depth=h.depth0*f; }
   patchT+=dt; if(holes.length && patchT>.4){ patchT=0; patchDirty=true; }
+  updWaterMarks(dt);
   if(patchDirty || patchAt.distanceTo(pDir)*R>2.5) rebuildPatch();
   patchMat.color.setScalar(glowK);
   // ---- зоны: интуиция — видно дальше и ярче; узор дальтоникам — чуть дальше ----
@@ -2662,7 +2742,7 @@ function frame(){
   updFx(dt); updGeysers(dt,time); updGhost(); updCacti(dt,time); updGoal(dt); $('goal').style.display=inRoom||dead?'none':''; gazeTimer+=dt; if(gazeTimer>2){ gazeTimer=0; refreshGaze(); } if(wandQ<WAND_Q) wandQ=Math.min(WAND_Q,wandQ+dt/1.5);
   if(toolMeshes[3].userData.cr) toolMeshes[3].userData.cr.scale.setScalar(.5+.5*wandQ/WAND_Q);
   if(flyBoost>0) flyBoost-=dt;
-  kilnStep(dt); smStep(dt); $('smB').style.display='none'; { const dr=!inRoom&&!dead?nearDoor():null; $('kilnB').style.display=dr?'':'none'; if(dr) $('kilnB').innerHTML=icon('door')+icon(ROOM_I[dr.key]); } updTumbles(dt,time); updWeed(dt,time); updSea(dt,time); updFlora(dt,time); updFlying(dt); updBag(dt); updDrops(time); updRoots(dt,time); updCritters(dt,time); updPets(dt,time); updHerds(dt,time); updLock(time); updMapReveal(dt); 
+  kilnStep(dt); smStep(dt); elStep(dt); $('smB').style.display='none'; { const dr=!inRoom&&!dead?nearDoor():null; $('kilnB').style.display=dr?'':'none'; if(dr) $('kilnB').innerHTML=icon('door')+icon(ROOM_I[dr.key]); } updTumbles(dt,time); updWeed(dt,time); updSea(dt,time); updFlora(dt,time); updFlying(dt); updBag(dt); updDrops(time); updRoots(dt,time); updCritters(dt,time); updPets(dt,time); updHerds(dt,time); updLock(time); updMapReveal(dt); 
   // ---- фляжка набирается в воде и у родника ----
   if(((inWater&&!deep)||atSpring) && flask<FLASK){ flask=Math.min(FLASK,flask+dt*1.5); }
   const fn=document.getElementById('flaskN'); if(fn) fn.textContent=Math.floor(flask)+'/'+FLASK;
