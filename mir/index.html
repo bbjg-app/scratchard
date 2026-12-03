@@ -1480,11 +1480,12 @@ function updAir(m,i,dt,time,high){
   let want;
   if(md==='flee'){ want=m.g.position.clone().addScaledVector(m.g.position.clone().sub(hero.position).normalize(),20).addScaledVector(heroUp,5); m.state='circle'; }
   else if(m.calm>8){ want=m.g.position.clone().addScaledVector(m.g.position.clone().normalize(),30); }   // ты спустился — улетает
+  else if(m.state==='hover'){ want=hero.position.clone().addScaledVector(heroUp,1.2).addScaledVector(fwd,1.3); if(m.t>1){ m.state='circle'; m.t=0; } }
   else if(m.state==='circle'){ m.ang+=dt*.9; const [t1,t2]=tangentFrame(heroUp);
     want=hero.position.clone().addScaledVector(t1,Math.cos(m.ang)*8).addScaledVector(t2,Math.sin(m.ang)*8).addScaledVector(heroUp,7);
     if(high && m.t>(md==='rage'?2:4)){ m.state='dive'; m.t=0; } }
   else { want=hero.position.clone().addScaledVector(heroUp,1);
-    if(m.g.position.distanceTo(want)<1.6 && m.cool<=0 && !dead){ bite(m); m.cool=1.2; m.state='circle'; m.t=0; }
+    if(m.g.position.distanceTo(want)<1.6 && m.cool<=0 && !dead){ bite(m); m.cool=1.2; m.state='hover'; m.t=0; }   // укусила — зависает рядом на 1 с: можно ударить
     if(m.t>3){ m.state='circle'; m.t=0; } }
   const sp=md==='flee'?Math.min(FLEE*1.5,m.speed*.3):(m.state==='dive'?m.speed*1.8:m.speed)*(md==='rage'?1.5:1), to=want.clone().sub(m.g.position), L=to.length();
   if(L>.01) m.g.position.addScaledVector(to,Math.min(1,sp*dt/L));
@@ -1987,7 +1988,13 @@ function pickTarget(x,y){ let best=null,bd=60;
   for(const m of monsters){ if(m.g.position.distanceTo(hero.position)>70) continue; const d=scr(m.g.position); if(d<bd){ bd=d; best={kind:'mon',m}; } }
   for(const c of chupas){ if(c.state!=='up'||c.dir.distanceTo(pDir)*R>60) continue; for(let i=0;i<c.seeds;i++){ c.sm[i].getWorldPosition(tmpS); const d=scr(tmpS); if(d<Math.min(bd,45)){ bd=d; best={kind:'seed',c,i}; } } }
   return best; }
-function updLock(time){ const p=lockPos(new V3()); if(!p){ if(lock) lock=null; lockRing.visible=false; return; }
+function autoAir(){ if(dead||inRoom) return;   // птица-страж: прицел берётся сам, бьёшь сам
+  if(!lock){ let best=null, bd=40; for(const m of monsters){ if(m.env!=='air') continue; const d=m.g.position.distanceTo(hero.position); if(d<bd){ bd=d; best=m; } } if(best) lock={kind:'mon',m:best}; }
+  if(!lock || lock.kind!=='mon' || lock.m.env!=='air' || actT>0 || !monsters.includes(lock.m)) return;
+  const m=lock.m, d=m.g.position.distanceTo(hero.position);
+  if(isRanged()){ if(d<40 && (tool===3?wandQ>=1:gunLv>=1)) shoot(lockPos(new V3())); }
+  else if(d<=reachOf(m)) strike(m); }
+function updLock(time){ autoAir(); const p=lockPos(new V3()); if(!p){ if(lock) lock=null; lockRing.visible=false; return; }
   lockRing.visible=true; lockRing.position.copy(p); lockRing.lookAt(camera.position);
   const sz=lock.kind==='mon'?1.2*lock.m.g.scale.x:1; lockRing.scale.setScalar(sz*(1+.08*Math.sin(time*6))); }
 // ---------- карта местности: открывается там, где был и что видел ----------
